@@ -14,3 +14,6 @@
 .an-b:hover,.an-m:hover b{text-decoration:underline!important}
 .an-m:focus-visible,.an-b:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:8px}
 @media (max-width:600px){.an-cs{grid-template-columns:1fr}}
+
+/* клик по тексту быстрого ответа ведёт на страницу пала */
+a.an-t{display:block;color:inherit!important;text-decoration:none!important;cursor:pointer}

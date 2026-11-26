@@ -1,0 +1,298 @@
+/* Mini App: отступы safe-area и хром Telegram. Только при html.tg-app. */
+html.tg-app{
+  --tg-inset-t:max(env(safe-area-inset-top,0px),var(--tg-sat,0px));
+  --tg-inset-b:max(env(safe-area-inset-bottom,0px),var(--tg-sab,0px));
+  --tg-inset-l:max(env(safe-area-inset-left,0px),var(--tg-sal,0px));
+  --tg-inset-r:max(env(safe-area-inset-right,0px),var(--tg-sar,0px));
+  --v-top:calc(56px + var(--tg-inset-t));
+  background:var(--v-bg,var(--md-default-bg-color,#0b1118));
+}
+html.tg-app body{
+  background:var(--v-bg,var(--md-default-bg-color,#0b1118))!important;
+}
+
+/* шапка: фон уходит под статус/шапку TG, ряд кнопок — строго в нижние 56px.
+   inner абсолютно внизу, без смены display у .md-header (иначе flex min-content раздувает ширину). */
+html.tg-app .md-header,
+html.tg-app header.md-header{
+  position:sticky!important;
+  top:0!important;
+  padding-top:var(--tg-inset-t)!important;
+  height:calc(56px + var(--tg-inset-t))!important;
+  min-height:calc(56px + var(--tg-inset-t))!important;
+  box-sizing:border-box!important;
+  padding-left:0!important;
+  padding-right:0!important;
+  min-width:0!important;
+  max-width:100%!important;
+}
+html.tg-app .md-header__inner{
+  position:absolute!important;
+  left:0!important;
+  right:0!important;
+  bottom:0!important;
+  top:auto!important;
+  height:56px!important;
+  min-height:56px!important;
+  max-height:56px!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  padding-top:0!important;
+  padding-bottom:0!important;
+  padding-left:max(8px,var(--tg-inset-l))!important;
+  padding-right:max(8px,var(--tg-inset-r))!important;
+  align-items:center!important;
+  overflow:hidden;
+}
+html.tg-app .md-header #hsx,
+html.tg-app .md-header .hsx{
+  top:auto!important;
+  margin-top:0!important;
+  margin-bottom:0!important;
+  max-height:44px;
+  min-width:0!important;
+  flex:1 1 auto!important;
+  transform:none!important;
+  align-self:center!important;
+}
+/* поле шапки на узких ширинах — на всю ширину ряда, длинные имена не обрезаются */
+html.tg-app .md-header #hsx:focus-within,
+html.tg-app .md-header #hsx:has(input:not(:placeholder-shown)),
+html.tg-app .md-header #hsx:has(.sx-clr:not([hidden])),
+html.tg-app .md-header .hsx:focus-within,
+html.tg-app .md-header .hsx:has(input:not(:placeholder-shown)){
+  position:absolute!important;
+  left:max(8px,var(--tg-inset-l))!important;
+  right:max(8px,var(--tg-inset-r))!important;
+  top:auto!important;
+  bottom:6px!important;
+  transform:none!important;
+  z-index:30!important;
+  max-width:none!important;
+  width:auto!important;
+  min-width:0!important;
+}
+html.tg-app .md-header #hsx input,
+html.tg-app .md-header #hsq{
+  min-width:0!important;
+  flex:1 1 auto!important;
+  overflow:hidden;
+  text-overflow:clip;
+}
+/* логотип «Палпедия» в шапке виден; прячем только когда поле шапки развернуто */
+@media (max-width:400px){
+  html.tg-app .md-header .pp-brand,
+  html.tg-app .md-header .md-header__title,
+  html.tg-app .md-header .md-header__topic,
+  html.tg-app .md-header .md-ellipsis{
+    max-width:none!important;
+    overflow:visible!important;
+    font-size:inherit!important;
+    padding:unset;
+    margin:unset;
+  }
+  html.tg-app .md-header .md-header__title .md-ellipsis{font-size:0!important}
+  html.tg-app .md-header .md-header__title .md-ellipsis:after{
+    content:"Палпедия";
+    font-size:1rem!important;
+    font-weight:800;
+  }
+  html.tg-app .md-header:has(#hsx:focus-within) .pp-brand,
+  html.tg-app .md-header:has(#hsx:focus-within) .md-header__title,
+  html.tg-app .md-header:has(#hsx:has(input:not(:placeholder-shown))) .pp-brand,
+  html.tg-app .md-header:has(#hsx:has(input:not(:placeholder-shown))) .md-header__title{
+    max-width:0!important;
+    overflow:hidden!important;
+    font-size:0!important;
+    padding:0!important;
+    margin:0!important;
+  }
+}
+
+/* нижнее меню-«таблетка»: приподнять над индикатором, не заезжать в вырез */
+html.tg-app .ux-tabbar,
+html.tg-app .tabbar{
+  bottom:calc(16px + var(--tg-inset-b))!important;
+  left:calc(16px + var(--tg-inset-l))!important;
+  right:calc(16px + var(--tg-inset-r))!important;
+}
+@media (max-height:500px) and (orientation:landscape){
+  html.tg-app .ux-tabbar,
+  html.tg-app .tabbar{
+    bottom:calc(4px + var(--tg-inset-b))!important;
+    left:calc(8px + var(--tg-inset-l))!important;
+    right:calc(8px + var(--tg-inset-r))!important;
+  }
+}
+
+/* контент не под вырезом: один боковой отступ 16px, без сложения padding+margin */
+html.tg-app .md-header__inner,
+html.tg-app .md-main__inner,
+html.tg-app .md-tabs,
+html.tg-app .md-footer-meta__inner{
+  padding-left:max(16px,var(--tg-inset-l))!important;
+  padding-right:max(16px,var(--tg-inset-r))!important;
+}
+html.tg-app .md-content,
+html.tg-app .md-content__inner,
+html.tg-app article.md-content__inner,
+html.tg-app.v27 body .md-content__inner,
+html.tg-app.v27 body.pp-home .md-content__inner{
+  padding-left:0!important;
+  padding-right:0!important;
+  padding-inline:0!important;
+  margin-left:0!important;
+  margin-right:0!important;
+  margin-inline:0!important;
+}
+html.tg-app .hero-in{
+  padding-left:0!important;
+  padding-right:0!important;
+}
+html.tg-app .hero-in{
+  padding-bottom:max(1rem,var(--tg-inset-b));
+  padding-left:0!important;
+  padding-right:0!important;
+}
+
+/* место под приподнятый таббар */
+@media (max-width:959px){
+  html.tg-app.v27 .md-container{
+    padding-bottom:calc(69px + 16px + 12px + var(--tg-inset-b))!important;
+  }
+  html.tg-app body{
+    padding-bottom:calc(84px + var(--tg-inset-b))!important;
+  }
+}
+@media (max-height:500px) and (orientation:landscape){
+  html.tg-app body{
+    padding-bottom:calc(52px + var(--tg-inset-b))!important;
+  }
+}
+
+/* выпадашка поиска и нижние панели фильтров */
+html.tg-app #sxp,
+html.tg-app .sx.sx-inline{
+  left:max(16px,var(--tg-inset-l))!important;
+  right:max(16px,var(--tg-inset-r))!important;
+  width:auto!important;
+  max-width:none!important;
+  bottom:calc(8px + var(--tg-inset-b))!important;
+}
+html.tg-app #sxp .sx-body,
+html.tg-app #sxp .an-n,
+html.tg-app #sxp .sx-ans,
+html.tg-app #sxp p,
+html.tg-app #sxp li{
+  overflow-wrap:anywhere;
+  word-break:normal;
+  hyphens:manual;
+}
+/* подсказка «Просто / A+» не перекрывает поиск */
+html.tg-app:has(#sxp:not([hidden])) .ux-qhint,
+html.tg-app:has(#sxp.open) .ux-qhint,
+html.tg-app:has(#home-q:focus) .ux-qhint,
+html.tg-app:has(#hsq:focus) .ux-qhint,
+html.tg-app:has(.sx.open) .ux-qhint{
+  display:none!important;
+}
+html.tg-app .ux-intro .ux-ic{min-height:0!important}
+html.tg-app .ux-intro{padding:16px!important;width:min(420px,calc(100vw - 32px - var(--tg-inset-l) - var(--tg-inset-r)))}
+html.tg-app .fx-body{
+  padding-left:max(.75rem,var(--tg-inset-l))!important;
+  padding-right:max(.75rem,var(--tg-inset-r))!important;
+  padding-bottom:max(.75rem,var(--tg-inset-b))!important;
+}
+
+/* контролы карты — в безопасной зоне */
+html.tg-app .leaflet-control-container .leaflet-top{
+  top:calc(10px + var(--tg-inset-t));
+}
+html.tg-app .leaflet-control-container .leaflet-bottom{
+  bottom:calc(10px + var(--tg-inset-b));
+}
+html.tg-app .leaflet-control-container .leaflet-left{
+  left:var(--tg-inset-l);
+}
+html.tg-app .leaflet-control-container .leaflet-right{
+  right:var(--tg-inset-r);
+}
+
+/* поле ввода не прятать под клавиатуру: запас снизу + scroll-into-view в tg.js */
+html.tg-app.kbopen{
+  scroll-padding-bottom:var(--tg-kb,40vh);
+}
+
+/* герой главной: поле поиска не в нижней безопасной зоне */
+html.tg-app .hero,
+html.tg-app body .hero,
+html.tg-app.v27 body.pp-home .hero{
+  padding-left:0!important;
+  padding-right:0!important;
+  padding-bottom:calc(16px + var(--tg-inset-b))!important;
+  box-sizing:border-box!important;
+  margin-left:0!important;
+  margin-right:0!important;
+}
+@media (orientation:landscape) and (max-height:500px){
+  html.tg-app .hero,
+  html.tg-app body .hero,
+  html.tg-app.v27 body.pp-home .hero{
+    max-height:calc(100dvh - 56px - var(--tg-inset-t) - var(--tg-inset-b))!important;
+    margin-bottom:var(--tg-inset-b)!important;
+  }
+}
+/* вкладки под выросшей шапкой */
+html.tg-app .md-typeset .tabbed-labels{
+  top:calc(56px + var(--tg-inset-t))!important;
+}
+
+/* (a) карта: панель fixed (перебиваем game.css landscape position:static),
+   чипы скроллятся, поле «Пал, босс, телепорт» закреплено над нижним inset */
+html.tg-app .v27panel{
+  position:fixed!important;
+  z-index:4!important;
+  top:calc(var(--v-top, calc(56px + var(--tg-inset-t))) + 8px)!important;
+  left:max(12px, calc(12px + var(--tg-inset-l)))!important;
+  bottom:auto!important;
+  max-height:calc(100dvh - var(--v-top, 56px) - var(--tg-inset-b) - 16px)!important;
+  display:flex!important;
+  flex-direction:column!important;
+  overflow:hidden!important;
+  padding-bottom:max(12px, var(--tg-inset-b))!important;
+  box-sizing:border-box!important;
+}
+html.tg-app .v27panel .ux-layers,
+html.tg-app .v27panel .mrow{
+  flex:1 1 auto;
+  min-height:0;
+  overflow:auto;
+}
+html.tg-app .v27panel .msq{
+  flex:0 0 auto!important;
+  order:100;
+  margin-top:auto!important;
+}
+@media (max-width:600px){
+  html.tg-app .v27panel{
+    left:max(8px, var(--tg-inset-l))!important;
+    right:max(8px, var(--tg-inset-r))!important;
+  }
+}
+
+/* (b) короткий альбом teamcheck: ужать вводку, вкладки целиком выше sab */
+@media (orientation:landscape) and (max-height:500px){
+  html.tg-app .tc-intro{display:none!important}
+  html.tg-app #tc-h1{font-size:1.25rem!important;margin:.2em 0 .4em!important}
+  html.tg-app .tc-tabs{
+    position:sticky!important;
+    top:calc(56px + var(--tg-inset-t))!important;
+    z-index:5;
+    margin-bottom:calc(8px + var(--tg-inset-b));
+    padding-top:4px;
+    background:var(--v-bg, var(--md-default-bg-color, #0b1118));
+  }
+  html.tg-app .tc-tabs button{min-height:36px!important;padding:6px 12px!important}
+}

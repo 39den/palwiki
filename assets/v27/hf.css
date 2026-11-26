@@ -62,10 +62,33 @@ input.psvq{display:none!important}
 .gc .gc-role svg{flex:0 0 auto}
 .gc .r-boec{color:#c2410c}.gc .r-rab{color:#1d4ed8}.gc .r-ezd{color:#7c3aed}.gc .r-baza{color:#0d8a78}
 [data-md-color-scheme=slate] .gc .r-boec{color:#fb923c}[data-md-color-scheme=slate] .gc .r-rab{color:#60a5fa}[data-md-color-scheme=slate] .gc .r-ezd{color:#c4b5fd}[data-md-color-scheme=slate] .gc .r-baza{color:#2fb9a2}
-.md-typeset .gc a.gc-pal{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 8px;border-radius:999px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;font-weight:600}
+.md-typeset .gc a.gc-pal{display:inline-flex;align-items:center;flex:0 0 auto;max-width:100%;box-sizing:border-box;overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:break-word;word-break:normal;line-height:1.2;padding:2px 8px;border-radius:8px;background:rgba(127,127,127,.12);color:inherit;text-decoration:none;font-weight:600}
 .md-typeset .gc a.gc-pal:hover{background:rgba(13,138,120,.18)}
 .gc .gc-why .gc-wt{flex:1 1 100%;color:#b42318}[data-md-color-scheme=slate] .gc .gc-why .gc-wt{color:#ff8a80}
 .gc-rk.rksp{background:#6b7280!important;color:#fff!important;font-size:.66rem;padding:1px 6px}
 /* HOME3: одинаковые подписи плиток во всех состояниях */
 .md-typeset .tiles.gc-main a.tile b,.md-typeset .tiles.gc-main a.tile:hover b,.md-typeset .tiles.gc-main a.tile:focus b,.md-typeset .tiles.gc-main a.tile:visited b,.md-typeset .tiles.gc-main a.tile:first-child b{font-weight:650!important;color:var(--md-typeset-a-color,#0b6f86)!important;font-size:inherit!important;font-family:Manrope,system-ui,sans-serif!important;letter-spacing:normal!important}
 .ux-qb[data-a=set] svg{width:18px;height:18px;display:block;margin:auto}
+/* GAL: карточки равны — имя всегда под 2 строки, плашки стихий на одной высоте */
+.md-typeset a.pc.card-link>b{display:flex;align-items:flex-start;min-height:2.5em;line-height:1.25}
+.md-typeset a.pc.card-link>b+span{margin-top:auto}
+#gallery a.pc>span:last-child:has(.el+.el){display:flex;flex-wrap:wrap;gap:4px}
+#gallery a.pc>span:last-child:has(.el+.el)>.el{font-size:.68rem!important;padding:2px 7px 2px 4px!important;gap:3px!important}
+#gallery a.pc>span:last-child:has(.el+.el)>.el>img{width:14px;height:14px}
+
+.gc .r-igr{color:#a16207}[data-md-color-scheme=slate] .gc .r-igr{color:#facc15}
+/* T11: пометка обитания без подтверждённых точек */
+.hab .hab-unconf{margin-top:.45rem;color:var(--muted,#6b7280);font-size:.82rem;font-weight:600;line-height:1.3}
+[data-md-color-scheme=slate] .hab .hab-unconf{color:#9ca3af}
+.nowild .hab-unconf{margin-top:.35rem}
+.hab > .rgcs{margin:0 0 .5rem}
+
+/* Item4: один «?» на подпись (не дублировать glossary ::after рядом с .hlp) */
+.md-typeset .il:has(.hlp) .ux-term::after,
+.md-typeset .il:has(.hlp) .gl::after,
+.md-typeset .il:has(.hlp) .hlp-term::after,
+.md-typeset .it:has(.hlp) .ux-term::after,
+.md-typeset .ux-h:has(.hlp) .ux-term::after{display:none!important;content:none!important}
+/* заголовок секции («Разведение» и др.) не вплотную к рамке */
+html.v27 .md-typeset .itg{padding:12px;box-sizing:border-box}
+html.v27 .md-typeset .itg-h{margin:0 0 .4rem}

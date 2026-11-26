@@ -12,4 +12,5 @@ body:has(#gallery a.pc:hover) .pvw{display:none!important}
 #gallery a.pc>span:last-child:has(.el+.el)>.el>img{margin:0!important}
 #gallery a.pc .palanim-live{z-index:1}
 .palanim-live.pa-card{clip-path:inset(0 0 3.4% 0 round 2%)}
-img.pal-card.palanim-ready:has(+ .palanim-live.on),img.pal-card.palanim-ready{opacity:1!important}
+.fa-ni{display:inline-block;vertical-align:-.18em;flex:none;opacity:.9}.md-tabs__link .fa-ni{margin-right:.15em}
+/* ANIMFIX: карточка (рамка) всегда видна под окном анимации */ img.pal-card.palanim-ready:has(+ .palanim-live.on),img.pal-card.palanim-ready{opacity:1!important}

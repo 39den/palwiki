@@ -16,7 +16,18 @@ html.f9c-noside .md-sidebar--primary{display:none!important}
 /* 6: выдвижное меню не расширяет страницу */
 .md-sidebar--primary{overflow-x:clip}
 img.palanim-hid{visibility:hidden!important;pointer-events:none!important}
-#sxp{z-index:60}
+/* выпадашка над чипами «Ещё/Сравнить/Гайд/Пассивки» и таббаром, под шапкой.
+   У .gc-more mask+overflow:auto даёт отдельный композитный слой, который в Chromium
+   рисуется поверх position:fixed — при открытой панели снимаем mask и прячем ряд. */
+.md-header,header.md-header{z-index:1200!important}
+#sxp,.sx.sx-inline{z-index:1100!important;position:fixed!important;isolation:isolate}
+.md-typeset .gc-more,.gc-more{position:relative;z-index:0}
+html.sx-open .gc-more,html.sx-open .md-typeset .gc-more{
+  -webkit-mask-image:none!important;mask-image:none!important;
+  overflow:visible!important;z-index:0!important;
+  visibility:hidden!important;pointer-events:none!important
+}
+html.sx-open .ux-tabbar,html.sx-open .tabbar{z-index:1!important}
 .md-typeset .gc-psv b,.md-typeset .gc-psv>*{min-width:0;overflow-wrap:normal!important;word-break:keep-all!important}
 html body.pp-home .md-content__inner>:has(#sxp),html body.pp-home .md-content__inner>:has(#home-q){position:relative;z-index:30!important}
 html body.pp-home .md-content__inner>.bug-link{position:relative;z-index:0}

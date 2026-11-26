@@ -286,6 +286,7 @@
     const walk = document.createTreeWalker(art, NodeFilter.SHOW_TEXT, { acceptNode: (t) => {
       const p = t.parentElement;
       if (!p || p.closest(".gc,.gc-chip,.gc-sp,.gc-t,.ef,.efs,.pcard,.hw,.chip,[class*=chip],[class*=pill],.tile,.fx-root,.gal-filters,.gsheet,th,.md-nav,nav,#pp-app,a,button,h1,h2,h3,h4,h5,code,pre,input,textarea,select,.ux-term,.ux-crumbs,.ux-next,.ux-qa,.hlp,.tabbed-labels,label,summary,.sx,.pal-hero,svg,script,style,.leaflet-container")) return 2;
+      if (p.parentElement && p.parentElement.querySelector(":scope > .hlp")) return 2;
       return t.nodeValue.length > 3 ? 1 : 2;
     } });
     const nodes = [];

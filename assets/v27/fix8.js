@@ -19,7 +19,7 @@ function guard(){var s=d.getElementById('sxp');if(!s)return;var v=nq(cur());
   var h=d.getElementById('hsq');if(window.F8tgt&&h&&h.value!==window.F8tgt.value){h.value=window.F8tgt.value;h.dispatchEvent(new Event('input'))}}
 new MutationObserver(function(m,o){var s=d.getElementById('sxp');if(s&&!s.__f8g){o.disconnect();s.__f8g=1;new MutationObserver(function(){clearTimeout(s.__gt);s.__gt=setTimeout(function(){guard();refit()},30)}).observe(s,{childList:true,subtree:true})}}).observe(d.documentElement,{childList:true,subtree:true});
 /* карточка «Быстрый ответ»: клик по тексту ведёт на страницу ответа (или первой карточки) */
-d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#sxp .an-box');if(!b||e.target.closest('a,button'))return;var h=b.getAttribute('data-an-href')||(b.querySelector('.an-m')||{}).href;if(h)location.href=h},true);
+d.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#sxp .an-box');if(!b||e.target.closest('.an-b,button,.sx-x'))return;var a=e.target.closest('a.an-m,a.an-t');var h=(a&&(a.getAttribute('href')||a.href))||b.getAttribute('data-an-href')||(b.querySelector('.an-m')||{}).href;if(h){e.preventDefault();location.href=h}},true);
 function hs(){return d.getElementById('hsq')}
 function items(){var s=d.getElementById('sxp');return s&&!s.hidden?[].slice.call(s.querySelectorAll('.sx-ans,.sx-r')):[]}
 function go(v,sel){var it=items();var a=sel||it.filter(function(x){return x.classList.contains('sel')})[0]||it[0];

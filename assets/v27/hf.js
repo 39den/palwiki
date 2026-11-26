@@ -11,3 +11,11 @@ new MutationObserver(mv).observe(document.documentElement,{childList:true,subtre
 var S='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
 function fx(){document.querySelectorAll('button,a').forEach(function(b){if(b.closest('.md-header')&&!b.querySelector('svg,img')&&!(b.textContent||'').trim()){if(b.matches('.ux-qb[data-a=set]'))b.innerHTML=S}})}
 new MutationObserver(fx).observe(document.documentElement,{childList:true,subtree:true});fx()})();
+// HOMEFIX-BREED: пара Катресс × Виксен зависит от пола — подсказка под детёнышем
+(function(){var el=document.getElementById('breed');if(!el)return;
+function note(){var c=el.querySelector('.bchild');if(!c||c.querySelector('.bg-note'))return;
+var n=[].map.call(el.querySelectorAll('.pslot b'),function(b){return b.textContent}).sort().join('|');
+if(n!=='Виксен|Катресс')return;var d=document.createElement('p');d.className='bg-note';
+d.textContent='Зависит от пола: самец Катресс + самка Виксен = Виксен Нокт; самка Катресс + самец Виксен = Катресс Игнис.';
+d.style.cssText='font-size:.8rem;opacity:.85;margin:.4em 0 0';c.appendChild(d)}
+new MutationObserver(note).observe(el,{childList:true,subtree:true});})();

@@ -55,3 +55,8 @@ a.sf-psv:hover{filter:brightness(1.1);text-decoration:underline!important}
 html.sf-tree .ux-layers .sf-pp{display:none!important}
 html:not(.sf-tree) .ux-layers .sf-tr{display:none!important}
 .ux-layers .ux-chip small{opacity:.65;font-size:.8em;margin-left:2px}
+
+/* Item4: бейдж «Ответ из базы» — muted, не акцентный красный --acct/--redink */
+.ai-tag,.ai-tag span{color:var(--muted,#6b7785)!important}
+html [data-md-color-scheme=slate] .ai-tag,
+html [data-md-color-scheme=slate] .ai-tag span{color:#a3b5c0!important}

@@ -16,9 +16,13 @@ R.innerHTML='';R.appendChild(E('p','b27ver','Данные разведения: 
 b1.type=b2.type='button';T.append(b1,b2);R.append(T);var F=E('div');R.append(F);
 function pick(lbl,id,cb){var w=E('div');var l=E('label',null,lbl);l.htmlFor=id;var f=E('div','b27f'),i=E('input');i.id=id;i.placeholder='Начни вводить название';i.autocomplete='off';i.setAttribute('data-b27',id);
 var u=E('ul','b27l');u.hidden=true;f.append(i,u);w.append(l,f);
+function mark(k){var lis=[].slice.call(u.querySelectorAll('li[tabindex]'));if(!lis.length)return;var i0=lis.findIndex(function(x){return x.classList.contains('on')});lis.forEach(function(x){x.classList.remove('on');x.setAttribute('aria-selected','false')});var n=i0<0?0:Math.max(0,Math.min(lis.length-1,i0+k));lis[n].classList.add('on');lis[n].setAttribute('aria-selected','true');try{lis[n].scrollIntoView({block:'nearest'})}catch(e){}}
+function take(li){if(!li)return;li.click()}
 i.oninput=function(){var q=i.value.trim().toLowerCase();u.innerHTML='';i.dataset.v='';if(!q){u.hidden=true;cb(null);return}
-var n=0,H=[];P.forEach(function(p,j){var sc=score(p,q);if(sc<9)H.push([sc,j])});H.sort(function(x,y){return x[0]-y[0]});H.slice(0,30).forEach(function(h){var j=h[1],p=P[j];{n++;var li=E('li',null,nm(j));li.tabIndex=0;li.onclick=li.onkeydown=function(e){if(e.type=='keydown'&&e.key!='Enter')return;i.value=P[j].ru;u.hidden=true;i.dataset.v=j;cb(j)};u.append(li)}});
-if(!n)u.append(E('li',null,'Такого пала нет в данных'));u.hidden=false};return w}
+var n=0,H=[];P.forEach(function(p,j){var sc=score(p,q);if(sc<9)H.push([sc,j])});H.sort(function(x,y){return x[0]-y[0]});H.slice(0,30).forEach(function(h){var j=h[1],p=P[j];{n++;var li=E('li',null,nm(j));li.tabIndex=0;li.setAttribute('role','option');li.onclick=function(){i.value=P[j].ru;u.hidden=true;i.dataset.v=j;cb(j)};li.onkeydown=function(e){if(e.key=='Enter'){e.preventDefault();take(li)}else if(e.key=='ArrowDown'){e.preventDefault();mark(1)}else if(e.key=='ArrowUp'){e.preventDefault();mark(-1)}};u.append(li)}});
+if(!n)u.append(E('li',null,'Такого пала нет в данных'));u.hidden=false;if(n)mark(0)};
+i.onkeydown=function(e){if(u.hidden)return;if(e.key=='ArrowDown'){e.preventDefault();mark(1)}else if(e.key=='ArrowUp'){e.preventDefault();mark(-1)}else if(e.key=='Enter'){var on=u.querySelector('li.on[tabindex]');if(on){e.preventDefault();take(on)}}else if(e.key=='Escape'){u.hidden=true}};
+return w}
 function show(r){setTimeout(function(){var b=r.getBoundingClientRect(),bar=document.querySelector('.pw-tb,.ux-tb,[class*=tabbar]');var lim=window.innerHeight-(bar?bar.getBoundingClientRect().height+24:110);if(b.bottom>lim||b.top<60)window.scrollBy({top:b.bottom-lim+8,behavior:'smooth'})},60)}
 function fwd(){F.innerHTML='';var a=null,b=null,r=E('div','b27r','Выбери обоих родителей.');
 function go(){if(a==null||b==null){r.textContent='Выбери обоих родителей.';return}var c=child(a,b);r.innerHTML='';

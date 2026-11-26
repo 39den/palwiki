@@ -36,11 +36,15 @@ var TOPIC=[
  ["server",/^(сервер|server|настройк|выделенн|хост|кооп|coop|мультиплеер|мультиплэер|друз|settings|конфиг|ini)/,"7_server/","Сервер и настройки"]
 ];
 var fold=function(o,k,v){(o[k]=o[k]||[]).push(v);};
+function addSt(s,ids){if(!s||!ids)return;var a=IX.st[s]||(IX.st[s]=[]);ids.forEach(function(id){if(a.indexOf(id)<0)a.push(id);});}
 function init(core,items){
  D=core;if(items){D.I=items.I;D.ia=items.ia;}
  IX={id:{},st:{},one:[],w1:{},nos:{}};
  D.P.forEach(function(p,i){IX.id[p.id]=i;});
  Object.keys(D.syn).forEach(function(k){var s=k.split(" ").map(stem).join(" ");if(!IX.st[s])IX.st[s]=D.syn[k];if(k.indexOf(" ")<0&&k.length>=4)IX.one.push(k);else if(k.indexOf(" ")>0)IX.nos[k.replace(/ /g,"")]=D.syn[k];});
+ // слово из многословного имени («демонический» → Демонический глаз)
+ Object.keys(D.syn).forEach(function(k){var parts=k.split(" ");if(parts.length<2)return;parts.forEach(function(w){if(w.length>=5&&!STOPS[w])addSt(stem(w),D.syn[k]);});});
+ D.P.forEach(function(p){[p.ru,p.en].forEach(function(name){var parts=norm(name).split(" ").filter(Boolean);if(parts.length<2)return;parts.forEach(function(w){if(w.length>=5&&!STOPS[w])addSt(stem(w),[p.id]);});});});
  IX.ist={};if(D.ia)Object.keys(D.ia).forEach(function(k){var s=k.split(" ").map(stem).join(" ");if(IX.ist[s]==null)IX.ist[s]=D.ia[k];});
  IX.fq=D.F.map(function(f){var o={};norm(f[0]).split(" ").forEach(function(w){if(!STOPS[w]&&w.length>2)o[stem(w)]=1;});return o;});
 }
@@ -94,7 +98,9 @@ function entities(q){
 }
 var B="";
 function lk(u){return B+u;}
-function palCard(p,sub){return {k:p.id,t:"pal",n:p.ru,s:sub||((p.en?p.en+" · ":"")+p.el.join(", ")),img:p.t,u:p.u,btn:[["На карте","map/?pal="+encodeURIComponent(p.id)],["Разведение","breed/?t="+encodeURIComponent(p.ru)]]};}
+function hasMapPts(p){return !!(p&&(p.wild||(p.rg&&p.rg.length)||(p.dg&&p.dg.length)));}
+function palBtns(p){var b=[];if(hasMapPts(p))b.push(["На карте","map/?pal="+encodeURIComponent(p.id)]);b.push(["Разведение","breed/?t="+encodeURIComponent(p.ru)]);return b;}
+function palCard(p,sub){return {k:p.id,t:"pal",n:p.ru,s:sub||((p.en?p.en+" · ":"")+p.el.join(", ")),img:p.t,u:p.u,btn:palBtns(p)};}
 function itemCard(it){var b=[];if(it.c)b.push(["Рецепт","ux/kraft/?item="+encodeURIComponent(it.c)+"&qty=1"]);if(it.dr||D.ore.indexOf(it.ru)>=0)b.push(["На карте","map/?drop="+encodeURIComponent(it.ru)]);return {k:"item:"+it.ru,t:"item",n:it.ru,s:it.ty||"предмет",img:it.ic,u:it.u,btn:b};}
 function list(a,n){a=a.slice(0,n);return a.length<2?a.join(""):a.slice(0,-1).join(", ")+" и "+a[a.length-1];}
 function where(p){
@@ -110,23 +116,8 @@ function faqStrong(q){var ws=q.split(" ").filter(function(w){return !STOPS[w]&&w
  IX.fq.forEach(function(f,i){var m=0,fl=0;ws.forEach(function(w){if(f[w])m++;});for(var k in f)fl++;var r=m/ws.length,c=fl?m/fl:0;var sc=r+c*0.5;if(r>=0.8&&c>=0.5&&sc>best){best=sc;bi=i;}});return bi;}
 function sentences(t,n){var m=t.match(/[^.!?]+[.!?]+/g)||[t];return m.slice(0,n).join(" ").trim();}
 function byWork(w){return D.P.map(function(p){var l=0;p.wk.forEach(function(x){if(x[0]==w)l=x[1];});return [l,p];}).filter(function(x){return x[0]>0;}).sort(function(a,b){return b[0]-a[0]||(a[1].r-b[1].r);});}
-/* F8pre (fix8, 25.10.2026): кони/лошади → палы-лошади по synonyms; крылья/глайдеры → глайдеры, а не ездовые */
-var F8HORSE=/(^| )(кон[ьяюе]?|кони|коней|коням|коняк\S*|коняшк\S*|конек|коник|лошад\S*|лошак\S*|скакун\S*|жереб\S*)( |$)/;
-var F8WING=/(крыль|глайдер|парашют|планир|ранец|wing)/;
-function F8pre(q0){if(!D)return null;var q=norm(q0);
- if(F8WING.test(q)&&D.I){var G=D.I.filter(function(it){return it.ty=="Глайдеры"||/^Крыловая энергоячейка$/.test(it.ru);});
-  var ord=["Стандартный парашют","Мегаглайдер","Гигаглайдер","Тераглайдер","Крылатый ранец","Крыловая энергоячейка"];G.sort(function(a,b){return ord.indexOf(a.ru)-ord.indexOf(b.ru);});
-  if(G.length){var o={q:q0,kind:"item",tag:"item",conf:false,cards:G.map(itemCard),text:"Летать на крыльях: глайдер или парашют крафтится по технологиям — Стандартный парашют (с 5 ур.), Мегаглайдер (18 ур.), Гигаглайдер (40 ур.), дальше Тераглайдер. Для настоящего полёта без пала — Крылатый ранец (80 ур., Древний верстак), топливо к нему — Крыловая энергоячейка. Летающие палы тоже работают как глайдер."};return o;}}
- if(F8HORSE.test(q)&&!/(крылат|летающ|морск)\S* кон/.test(q)&&D.syn){var ids=[];["конь","морской конь"].forEach(function(k){(D.syn[k]||[]).forEach(function(id){if(IX.id[id]!=null&&ids.indexOf(id)<0)ids.push(id);});});
-  if(ids.length){var ps=ids.map(pal).filter(Boolean);ps.sort(function(a,b){return (b.rg&&b.rg.length?1:0)-(a.rg&&a.rg.length?1:0);});
-   var nm=ps.map(function(p){return p.ru+(p.rg&&p.rg[0]?" ("+p.rg[0]+")":"");});
-   return {q:q0,kind:"pal",tag:"pal",conf:false,cards:ps.slice(0,8).map(function(p){return palCard(p,(p.en?p.en+" · ":"")+p.el.join(", ")+(p.rg&&p.rg[0]?" · водится: "+p.rg[0]:" · дикими не встречаются"));}),
-    text:"Кони и лошади в Palworld — "+ps.length+" "+plural(ps.length)+": "+nm.slice(0,6).join(", ")+(ps.length>6?" и ещё "+(ps.length-6):"")+". «На карте» покажет, где они водятся."};}}
- return null;}
-
 function answer(q0){
  if(!D)return null;var q=norm(q0);if(!q)return null;
- var _f8=F8pre(q0);if(_f8){FM=-1;FMO=null;return fin(_f8);}
  var I=detect(q.split(" "));FINDI=I.find!=null;GETI=I.get!=null||I.craft!=null;
  var E=entities(q);
  if(!E.groups.length&&!E.items.length&&!Object.keys(I).length&&!/[а-я]/.test(String(q0).toLowerCase())){var q2=norm(fixLayout(String(q0).toLowerCase()));if(q2!=q){var I2=detect(q2.split(" "));FINDI=I2.find!=null;GETI=I2.get!=null||I2.craft!=null;var E2=entities(q2);if(E2.groups.length||E2.items.length||Object.keys(I2).length){q=q2;E=E2;I=I2;}}
@@ -149,7 +140,7 @@ function answer(q0){
   out.cards.push({k:"topic:"+topic[0],t:"topic",n:topic[3],s:"открыть раздел",u:topic[2],btn:[]});if(item)out.cards.push(itemCard(item));if(tf>=0){out.k2="faq:"+tf;out.fq=D.F[tf][0];out.cards.push({k:"faq:"+tf,t:"faq",n:D.F[tf][0],s:"ответ из раздела вопросов",u:"9_faq/",btn:[]});}return fin(out);}
  // pals with breeding intent
  if(ids.length&&I.breed!=null&&!(item&&I.craft!=null)){var ps=ids.slice(0,4).map(pal);out.kind="breed";out.text=ps.slice(0,2).map(breedTxt).join(" ");
-  ps.forEach(function(p){var c=palCard(p);c.btn=[["Разведение","breed/?t="+encodeURIComponent(p.ru)],["На карте","map/?pal="+encodeURIComponent(p.id)]];out.cards.push(c);});
+  ps.forEach(function(p){out.cards.push(palCard(p));});
   var b=D.br[ps[0].id];if(b&&ps.length==1)b[0].forEach(function(id){out.cards.push(palCard(pal(id),"родитель"));});
   out.conf=ps.length==1&&ex.length>0;return fin(out);}
  if(ids.length&&I.boss!=null){var bb=D.B.filter(function(b){return ids.indexOf(b.pal)>=0;});if(bb.length){out.kind="boss";var b0=bb[0];out.text=b0.n+" ("+b0.k+", ур. "+b0.lv.filter(Boolean).join(" / ")+"). Слабость: "+(b0.w||[]).join(", ")+".";bb.slice(0,4).forEach(function(b){out.cards.push({k:b.pal,t:"boss",n:b.n,s:b.k+" · ур. "+b.lv.filter(Boolean).join(" / "),img:b.t,u:b.u,btn:[["На карте","map/?pal="+encodeURIComponent(b.pal)]]});});out.conf=bb.length==1&&ex.length>0;return fin(out);}}
@@ -180,7 +171,7 @@ function answer(q0){
  if(I.passive!=null){var Q=D.Q.slice().sort(function(a,b){return b.r-a.r;});var key=wk?/работ/:COMBAT.test(q)||/бо[йя]|атак|урон/.test(q)?/атак|урон/i:null;if(/работ|ферм|баз/.test(q))key=/работ/i;if(/скорост|бег|езд/.test(q))key=/скорост|передвиж/i;
   var sel=(key?Q.filter(function(x){return key.test(x.d);}):Q).slice(0,6);if(!sel.length)sel=Q.slice(0,6);
   out.kind="passive";out.tag="topic:passive";out.text="Сильнейшие пассивки"+(key?" под эту задачу":"")+": "+list(sel.slice(0,4).map(function(x){return x.n;}),4)+". Полный список с рангами в разделе пассивок.";
-  sel.forEach(function(x){out.cards.push({k:"passive:"+x.n,t:"passive",n:x.n,s:"ранг "+x.r+" · "+x.d.slice(0,60),u:x.u,btn:[["Все пассивки","passivki/"]]});});return fin(out);}
+  sel.forEach(function(x){out.cards.push({k:"passive:"+x.n,t:"passive",n:x.n,s:"ранг "+x.r+" · "+x.d.slice(0,60),u:x.u,btn:[["Все пассивки","2_mehaniki/passivki/"]]});});return fin(out);}
  if(wk||(I.best!=null&&COMBAT.test(E.words.join(" ").replace(/ /g," ")))||(I.best!=null&&E.words.some(function(w){return COMBAT.test(w);}))){
   if(wk){var r=byWork(wk).slice(0,6);out.kind="work";out.tag="work:"+wk;out.text="Лучшие палы для работы «"+wk+"»: "+r.slice(0,4).map(function(x){return x[1].ru+" (ур. "+x[0]+")";}).join(", ")+".";
    r.forEach(function(x){out.cards.push(palCard(x[1],wk+" ур. "+x[0]+" · "+x[1].el.join(", ")));});return fin(out);}
@@ -193,17 +184,15 @@ function answer(q0){
  if(topic||fi2>=0){out.kind="faq";out.tag=topic?"topic:"+topic[0]:"faq";if(fi2>=0){out.text=sentences(D.F[fi2][1],3);out.fq=D.F[fi2][0];out.k2="faq:"+fi2;}else out.text=topic[3]+".";
   if(topic)out.cards.push({k:"topic:"+topic[0],t:"topic",n:topic[3],s:"открыть раздел",u:topic[2],btn:[]});
   if(fi2>=0)out.cards.push({k:"faq:"+fi2,t:"faq",n:D.F[fi2][0],s:"ответ из раздела вопросов",u:"9_faq/",btn:[]});return fin(out);}
- var _fi=(function(){var z=String(q0).toLowerCase().replace(/ё/g,"е").trim();if(z.length<4||!D.I)return [];return D.I.filter(function(it){var r=(it.ru||"").toLowerCase().replace(/ё/g,"е");return r==z||r.split(/[ \-]/).some(function(w){return w==z||(z.length>=5&&w.indexOf(z)==0)})}).slice(0,4)})();if(_fi.length){out.kind="item";out.tag="item";out.text=(_fi.length==1?"Нашёл предмет: ":"Нашёл предметы: ")+_fi.map(function(it){return it.ru}).join(", ")+".";_fi.forEach(function(it){out.cards.push(itemCard(it))});return fin(out);}
- /*F9PFX*/var _z=String(q0).toLowerCase().replace(/ё/g,"е").trim();if(_z.length>=4&&D.P){var _pm=D.P.filter(function(p){return (p.ru||"").toLowerCase().replace(/ё/g,"е").split(/[ \-]/).some(function(w){return w.indexOf(_z)==0;});});if(_pm.length==1&&String(q0).trim().toLowerCase()!=_pm[0].ru.toLowerCase()){var _a=answer(_pm[0].ru);if(_a)return _a;}if(_pm.length>=1&&_pm.length<=8){out.kind="pal";out.tag="pfx";out.text="По «"+String(q0).trim()+"» нашлось палов: "+_pm.length+" — "+_pm.map(function(p){return p.ru;}).join(", ")+".";_pm.forEach(function(p){out.cards.push(palCard(p));});return fin(out);}}
  out.kind="none";out.text="Точного ответа нет. Попробуй написать имя пала, предмет или вопрос по-другому, например «где найти Анубиса» или «где добыть уголь».";
  out.cards.push({k:"topic:faq",t:"topic",n:"Частые вопросы",s:"все ответы",u:"9_faq/",btn:[]});return fin(out);
 }
 function plural(n){var a=n%10,b=n%100;return a==1&&b!=11?"пал":a>=2&&a<=4&&(b<10||b>=20)?"пала":"палов";}
 var FM=-1,FMO=null;
-function fin(o){if(FM>=0){var fo=FMO,fm=FM;FM=-1;FMO=null;if(o.kind=="none"||o.kind=="faq"){o=fo;}else{var fc={k:"faq:"+fm,t:"faq",n:D.F[fm][0],s:"ответ из раздела вопросов",u:"9_faq/",btn:[]};o.text=fo.text;o.fq=fo.fq;o.k2=fo.k2;o.cards.splice(Math.min(2,o.cards.length),0,fc);}}o.keys=o.cards.map(function(c){return c.k;});if(o.cards.length!=1||o.cards[0].t!="pal"&&o.cards[0].t!="item")o.conf=o.conf&&o.cards.length>=1&&(o.kind=="breed"||o.kind=="boss"||o.kind=="item"||o.kind=="craft"||o.kind=="pal");if(o.kind=="pal"&&o.cards.length>1)o.conf=false;o.href=o.conf&&o.cards[0]?o.cards[0].u:null;return o;}
+function fin(o){if(FM>=0){var fo=FMO,fm=FM;FM=-1;FMO=null;if(o.kind=="none"||o.kind=="faq"){o=fo;}else{var fc={k:"faq:"+fm,t:"faq",n:D.F[fm][0],s:"ответ из раздела вопросов",u:"9_faq/",btn:[]};o.text=fo.text;o.fq=fo.fq;o.k2=fo.k2;o.cards.splice(Math.min(2,o.cards.length),0,fc);}}o.keys=o.cards.map(function(c){return c.k;});if(o.cards.length!=1||o.cards[0].t!="pal"&&o.cards[0].t!="item")o.conf=o.conf&&o.cards.length>=1&&(o.kind=="breed"||o.kind=="boss"||o.kind=="item"||o.kind=="craft"||o.kind=="pal");if(o.kind=="pal"&&o.cards.length>1)o.conf=false;o.href=(o.kind=="pal"&&o.cards[0]&&o.cards[0].u)?o.cards[0].u:(o.conf&&o.cards[0]?o.cards[0].u:null);return o;}
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});};
-function render(a){if(!a)return "";var h='<div class="an-box" data-an-kind="'+esc(a.kind)+'" data-an-keys="'+esc(a.keys.join("|"))+'" data-an-conf="'+(a.conf?1:0)+'"'+(a.href?' data-an-href="'+esc(lk(a.href))+'"':"")+'><div class="an-h">Быстрый ответ</div><p class="an-t">'+esc(a.text)+'</p><div class="an-cs">';
- a.cards.slice(0,8).forEach(function(c){h+='<div class="an-c"><a class="an-m" href="'+esc(lk(c.u))+'">'+(c.img?'<img src="'+esc(lk(c.img))+'" width="44" height="44" alt="" loading="lazy">':'<span class="an-i an-i-'+esc(c.t)+'" aria-hidden="true"></span>')+'<span class="an-n"><b>'+esc(c.n)+'</b><small>'+esc(c.s)+'</small></span></a>'+(c.btn&&c.btn.length?'<span class="an-bs">'+c.btn.map(function(b){return '<a class="an-b" href="'+esc(lk(b[1]))+'">'+esc(b[0])+'</a>';}).join("")+'</span>':"")+'</div>';});
+function render(a){if(!a)return "";var h='<div class="an-box" data-an-kind="'+esc(a.kind)+'" data-an-keys="'+esc(a.keys.join("|"))+'" data-an-conf="'+(a.conf?1:0)+'"'+(a.href?' data-an-href="'+esc(lk(a.href))+'"':"")+'><div class="an-h">Быстрый ответ</div>'+(a.href?'<a class="an-t" href="'+esc(lk(a.href))+'">'+esc(a.text)+'</a>':'<p class="an-t">'+esc(a.text)+'</p>')+'<div class="an-cs">';
+ a.cards.slice(0,8).forEach(function(c){h+='<div class="an-c"><a class="an-m" href="'+esc(lk(c.u))+'">'+(c.img?'<img src="'+esc(lk(c.img))+'" width="44" height="44" alt="" loading="lazy">':'<span class="an-i" aria-hidden="true"></span>')+'<span class="an-n"><b>'+esc(c.n)+'</b><small>'+esc(c.s)+'</small></span></a>'+(c.btn&&c.btn.length?'<span class="an-bs">'+c.btn.map(function(b){return '<a class="an-b" href="'+esc(lk(b[1]))+'">'+esc(b[0])+'</a>';}).join("")+'</span>':"")+'</div>';});
  return h+"</div></div>";}
 var API={init:init,answer:answer,render:render,norm:norm,setBase:function(b){B=b||"";},ready:function(){return !!D;}};
 if(typeof module!="undefined"&&module.exports)module.exports=API;
@@ -211,14 +200,14 @@ root.PW_ans=API;
 if(typeof document=="undefined")return;
 // ---------- browser glue ----------
 B=root.PW_BASE||"/palwiki/";var loading=null;
-function load(){if(loading)return loading;loading=Promise.all([fetch(B+"assets/answers/ans_core.json?v=1792693619").then(function(r){return r.json();}),fetch(B+"assets/answers/ans_items.json?v=1792693619").then(function(r){return r.json();})]).then(function(x){init(x[0],x[1]);paintAll();}).catch(function(){loading=null;});return loading;}
+function load(){if(loading)return loading;loading=Promise.all([fetch(B+"assets/answers/ans_core.json?v=1795710111").then(function(r){return r.json();}),fetch(B+"assets/answers/ans_items.json?v=1795710111").then(function(r){return r.json();})]).then(function(x){init(x[0],x[1]);paintAll();}).catch(function(){loading=null;});return loading;}
 function inp(){return document.getElementById("hsq");}
 function paint(body,v){if(!body)return;var old=body.querySelector(".an-box");v=(v||"").trim();
  if(v.length<2||!D){if(old)old.remove();return;}
- if(old&&old.getAttribute("data-an-q")==v&&body.firstElementChild==old)return;
+ if(old&&old.getAttribute("data-q")==v&&body.firstElementChild==old)return;
  if(root.PW_sfFaq&&root.PW_sfFaq(v)){if(old)old.remove();return;}
- var a;try{a=answer(v);}catch(e){a=null;}if(!a){if(old)old.remove();return;}if(a.kind=="none"&&body.id!="home-answer"){if(old)old.remove();return;}
- var w=document.createElement("div");w.innerHTML=render(a);var box=w.firstChild;box.setAttribute("data-an-q",v);
+ var a;try{a=answer(v);}catch(e){a=null;}if(!a){if(old)old.remove();return;}
+ var w=document.createElement("div");w.innerHTML=render(a);var box=w.firstChild;box.setAttribute("data-q",v);
  if(old)old.remove();if(body.id=="home-answer"){[].slice.call(body.children).forEach(function(e){e.remove();});}else body.querySelectorAll(".sx-card.ai,.sx-ans:not(.sx-cmp),.sf-ans,.dym").forEach(function(e){e.remove();});
  var none=body.querySelector(".sx-none");if(none)none.remove();
  body.prepend(box);}

@@ -1,0 +1,452 @@
+/* t04: живой проход 26.11 — чипы, карта, таббар, дубли, настройки */
+
+/* 1. Галерея: чипы стихий внутри карточки, ряд одной высоты */
+#gallery,
+.md-typeset #gallery,
+.gallery{
+  align-items:stretch;
+}
+#gallery a.pc,
+.md-typeset #gallery a.pc,
+.md-typeset a.pc.card-link{
+  min-width:0;
+  overflow:hidden;
+  box-sizing:border-box;
+  display:flex!important;
+  flex-direction:column;
+  height:100%;
+}
+#gallery a.pc>span:last-of-type,
+#gallery a.pc>span:has(.el){
+  display:flex!important;
+  flex-wrap:wrap;
+  justify-content:center;
+  align-items:center;
+  gap:3px;
+  max-width:100%;
+  min-width:0;
+  margin-top:auto;
+  box-sizing:border-box;
+}
+#gallery a.pc .el,
+html.pp26 #gallery a.pc .el{
+  font-size:.62rem!important;
+  font-weight:700!important;
+  padding:2px 6px 2px 3px!important;
+  gap:2px!important;
+  margin:0!important;
+  max-width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  white-space:nowrap;
+  overflow:visible;
+  text-overflow:clip;
+  flex:0 0 auto; /* перенос ряда, полный текст */
+}
+#gallery a.pc .el>img{width:12px;height:12px;flex:0 0 auto}
+
+/* 2. FOUC: сырые <select> галереи не вспыхивают до апгрейда фильтров */
+#gal-filters:not(.fx-root):not(.fx-wrap)>select{
+  position:absolute!important;
+  width:1px!important;height:1px!important;
+  overflow:hidden!important;
+  clip:rect(0 0 0 0)!important;
+  opacity:0!important;
+  pointer-events:none!important;
+  margin:0!important;padding:0!important;border:0!important;
+}
+
+/* 4. Карта: подсказки и «найдено N» не красные; крестик не наезжает */
+html.mf-map .msd small,
+html.mappage .msd small{
+  color:var(--muted,#9aa)!important;
+}
+html.mf-map .mcnt,
+html.mf-map .msq .mcnt,
+html.mappage .mcnt{
+  color:#0d8a78!important;
+  background:none!important;
+}
+[data-md-color-scheme=slate] html.mf-map .msd small,
+html.mf-map[data-md-color-scheme=slate] .msd small,
+[data-md-color-scheme=slate] html.mappage .msd small,
+html[data-md-color-scheme=slate] .msd small{
+  color:#9ca3af!important;
+}
+[data-md-color-scheme=slate] html.mf-map .mcnt,
+html.mf-map[data-md-color-scheme=slate] .mcnt,
+html[data-md-color-scheme=slate] .mcnt{
+  color:#5fe0e4!important;
+}
+html.mf-map #mapq,
+html.mf-map .msq input#mapq,
+html.mappage #mapq{
+  padding-left:38px!important;
+  padding-right:2.7rem!important;
+  box-sizing:border-box;
+}
+html.mf-map .msx,
+html.mappage .msx{
+  right:.35rem!important;
+  z-index:2;
+  flex:none;
+}
+/* после blur/Escape панель и таббар на месте */
+html.mf-map .msheet{transform:none}
+html.mf-map .msheet.kb{transform:none!important}
+html.mf-map:not(.kbopen):not(.mapkb) .ux-tabbar,
+html.mf-map:not(.kbopen):not(.mapkb) .tabbar{
+  display:flex!important;
+  transform:none!important;
+}
+
+/* 5. Карта 844×390: панель не закрывает карту, поиск и пояснение видны */
+@media (orientation:landscape) and (max-height:500px){
+  html.mf-map .v27panel,
+  html.mappage .v27panel{
+    position:fixed!important;
+    z-index:6!important;
+    top:calc(52px + env(safe-area-inset-top,0px) + var(--tg-inset-t,0px))!important;
+    left:max(8px, env(safe-area-inset-left,0px), var(--tg-inset-l,0px))!important;
+    right:auto!important;
+    bottom:auto!important;
+    width:min(340px,42vw)!important;
+    max-height:calc(100dvh - 52px - env(safe-area-inset-top,0px) - var(--tg-inset-t,0px) - 52px - env(safe-area-inset-bottom,0px) - var(--tg-inset-b,0px))!important;
+    display:flex!important;
+    flex-direction:column!important;
+    overflow:hidden!important;
+    box-sizing:border-box!important;
+  }
+  html.mf-map .v27panel.t04-mini{
+    width:min(320px,42vw)!important;
+    max-height:33vh!important;
+    padding:6px 8px!important;
+    gap:6px 8px!important;
+    flex-direction:row!important;
+    flex-wrap:wrap!important;
+    align-items:center!important;
+  }
+  html.mf-map .v27panel.t04-mini .t04-flt{
+    margin:0!important;
+    height:28px!important;
+    flex:0 0 auto!important;
+  }
+  html.mf-map .v27panel.t04-mini .mapsw{
+    flex:1 1 auto!important;
+    min-width:0!important;
+    margin:0!important;
+  }
+  html.mf-map .v27panel,
+  html.mf-map .v27panel.t04-mini,
+  html.mappage .v27panel{
+    overflow:visible!important;
+  }
+  html.mf-map .v27panel.t04-mini .msq{
+    flex:1 0 100%!important;
+    width:100%!important;
+    min-width:100%!important;
+    overflow:visible!important;
+    position:relative!important;
+  }
+  html.mf-map .v27panel .msd,
+  html.mf-map .v27panel.t04-mini .msd{
+    position:absolute!important;
+    top:calc(100% + 4px)!important;
+    bottom:auto!important;
+    left:0!important;
+    right:0!important;
+    z-index:30!important;
+    max-height:min(46vh,240px)!important;
+    overflow:auto!important;
+    display:block;
+  }
+  html.mf-map .v27panel .msd[hidden],
+  html.mf-map .v27panel.t04-mini .msd[hidden]{display:none!important}
+  html.mf-map .v27panel.t04-mini .ux-layers,
+  html.mf-map .v27panel.t04-mini .mleg,
+  html.mf-map .v27panel.t04-mini .map-note{display:none!important}
+  html.mf-map .v27panel .ux-layers{
+    flex:1 1 auto;
+    min-height:0;
+    overflow:auto;
+  }
+  html.mf-map .v27panel .msq,
+  html.mf-map .v27panel .map-note,
+  html.mf-map .v27panel .mapsw,
+  html.mf-map .v27panel .t04-flt{
+    flex:0 0 auto!important;
+    overflow:visible;
+  }
+  html.mf-map .v27panel .map-note{
+    font-size:.68rem;
+    line-height:1.3;
+    max-height:none;
+    white-space:normal;
+  }
+  .t04-flt{
+    align-self:flex-start;
+    margin:0 0 6px;
+    height:32px;
+    padding:0 10px;
+    border-radius:10px;
+    border:1px solid var(--line,rgba(127,127,127,.4));
+    background:var(--surf2,transparent);
+    color:inherit;
+    font:700 .75rem Manrope,system-ui,sans-serif;
+    cursor:pointer;
+  }
+}
+
+/* 6. Нижняя навигация в альбоме: ≤44px, иконка и подпись в ряд */
+@media (orientation:landscape) and (max-height:500px){
+  html.v27 .ux-tabbar,
+  html.v27 .tabbar,
+  .ux-tabbar,
+  .tabbar{
+    max-height:44px!important;
+    height:44px!important;
+    padding:0 6px!important;
+    box-sizing:border-box!important;
+    display:flex!important;
+    align-items:center!important;
+    overflow:hidden;
+  }
+  html.v27 .ux-tabbar a,
+  html.v27 .tabbar a,
+  .ux-tabbar a,
+  .tabbar a{
+    flex-direction:row!important;
+    flex-wrap:nowrap!important;
+    align-items:center!important;
+    justify-content:center!important;
+    gap:4px!important;
+    padding:0 8px!important;
+    min-height:0!important;
+    height:36px!important;
+    font-size:.62rem!important;
+    line-height:1!important;
+    white-space:nowrap!important;
+  }
+  html.v27 .ux-tabbar a svg,
+  html.v27 .tabbar a svg,
+  html.v27 .ux-tabbar a .pw-ti,
+  html.v27 .ux-tabbar a .v27i,
+  .ux-tabbar a span[aria-hidden]{
+    width:16px!important;
+    height:16px!important;
+    margin:0!important;
+    flex:0 0 auto;
+    display:block!important;
+  }
+  body:has(.ux-tabbar),
+  html.v27 body{padding-bottom:calc(44px + env(safe-area-inset-bottom,0px))!important}
+}
+
+/* 8. Дубли кнопок: оставляем ряд .ux-act; стрелка «Нокт →» без переноса */
+body:has(.ux-act) .lbtns{display:none!important}
+.md-typeset .pn,
+.pn{
+  display:flex;
+  gap:.5rem;
+  align-items:stretch;
+}
+.md-typeset .pn a,
+.pn a.card-link,
+.pn a{
+  display:flex!important;
+  align-items:center;
+  gap:.25em;
+  min-width:0;
+  flex:1 1 0;
+  overflow:hidden;
+  white-space:nowrap;
+}
+.md-typeset .pn a .pn-t,
+.pn a .pn-t{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  min-width:0;
+}
+.md-typeset .pn a .pn-ar,
+.pn a .pn-ar{flex:0 0 auto}
+
+/* 9. Настройки, тёмная тема: «Готово» не красная */
+.setp .md-button--primary[data-x],
+.setp button.md-button--primary[data-x]{
+  background:#2fb9a2!important;
+  border-color:#2fb9a2!important;
+  color:#06231e!important;
+}
+
+/* 10. Калькулятор: подсвеченный родитель */
+.b27l li.on{background:rgba(47,185,162,.22)}
+
+/* контраст на странице пассивок с «Кому ставить» (после объединения страниц) */
+.md-typeset .gc-rk.rk5{background-color:#ffd36b}
+.gc .r-baza{color:#086858}
+html .md-typeset .gcf button[aria-pressed=true],
+html body .gcf button[aria-pressed="true"]{background:#086858!important;color:#fff!important}
+
+/* t04 chip wrap, максимальная специфичность */
+html.pp26 #gallery a.pc>span:last-of-type,
+html.pp26 #gallery a.pc>span:has(.el),
+html body #gallery a.pc>span:last-child{
+  display:flex!important;
+  flex-wrap:wrap!important;
+  justify-content:center!important;
+  gap:3px!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  overflow:hidden;
+  box-sizing:border-box!important;
+}
+html.pp26 #gallery a.pc .el,
+html body #gallery a.pc .el,
+html.pp26 .md-typeset #gallery a.pc .el{
+  flex:0 0 auto!important;
+  max-width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+  white-space:nowrap;
+}
+
+/* t04b: зум над таббаром (вправо вверх), компактная панель, без белой полосы */
+html.v27 body.v27map .leaflet-top.leaflet-left,
+html.mf-map .leaflet-top.leaflet-left,
+html.mappage .leaflet-top.leaflet-left{
+  top:8px!important;
+  right:max(8px, env(safe-area-inset-right,0px), var(--tg-inset-r,0px))!important;
+  left:auto!important;
+  bottom:auto!important;
+  z-index:5;
+}
+html.mf-map .leaflet-control-zoom,
+html.v27 body.v27map .leaflet-control-zoom{
+  display:block!important;
+}
+/* атрибуция — не белая плашка под шапкой */
+html.mf-map .leaflet-bottom.leaflet-right{
+  top:auto!important;
+  bottom:calc(8px + env(safe-area-inset-bottom,0px) + var(--tg-inset-b,0px))!important;
+  right:max(8px, env(safe-area-inset-right,0px), var(--tg-inset-r,0px))!important;
+}
+html.mf-map .leaflet-bottom.leaflet-right,
+html.v27 body.v27map .leaflet-bottom.leaflet-right{
+  top:auto!important;
+  bottom:calc(52px + env(safe-area-inset-bottom,0px) + var(--tg-inset-b,0px))!important;
+  right:max(8px, env(safe-area-inset-right,0px), var(--tg-inset-r,0px))!important;
+}
+html.mf-map .leaflet-bottom.leaflet-left,
+html.v27 body.v27map .leaflet-bottom.leaflet-left{
+  display:none!important;
+}
+html.mf-map .leaflet-control-attribution{
+  background:color-mix(in srgb,var(--surf,#111) 55%,transparent)!important;
+  box-shadow:none!important;
+}
+/* шапка на всю ширину; карта под ней без зазора (стартует с 0, шапка поверх) */
+html.mf-map .md-header,
+html.v27 body.v27map .md-header{
+  width:100%!important;
+  max-width:none!important;
+  left:0!important;
+  right:0!important;
+  box-sizing:border-box!important;
+  background:var(--md-default-bg-color,#fff)!important;
+}
+@media (orientation:landscape) and (max-height:500px){
+  html.mf-map .md-header,
+  html.v27 body.v27map .md-header{
+    position:fixed!important;
+    top:0!important;
+    z-index:20;
+  }
+  html.v27 body.v27map #pwmap,
+  html.v27 body.v27map #wtree:not([hidden]){
+    top:0!important;
+  }
+  html.v27 body.v27map .leaflet-top.leaflet-left,
+  html.mf-map .leaflet-top.leaflet-left{
+    top:calc(var(--v-top,52px) + 8px)!important;
+  }
+}
+
+/* контраст «Открыть →» у пала дня в тёмной теме (ui5 порог 4.5; #0d8a78 даёт 4.45) */
+[data-md-color-scheme=slate] #potd .open,
+[data-md-color-scheme=slate] .potd .open,
+html[data-md-color-scheme=slate] #potd span.open{
+  color:#3fd1b8!important;
+}
+
+/* t04c / pass2: выпадашка карты, фокус поиска, чипы 1024/1440, тень сайдбара, онбординг */
+
+/* 2. карта 390: при фокусе без реальной клавиатуры панель не прижимается к краю, таббар виден */
+html.mf-map .msheet.kb{
+  bottom:calc(var(--kb,0px) + 44px + 8px + env(safe-area-inset-bottom,0px))!important;
+}
+html.mf-map .msheet:not(.kb){
+  bottom:calc(4.4rem + 8px + env(safe-area-inset-bottom,0px))!important;
+}
+html.mf-map.mapkb .ux-tabbar,
+html.mf-map.mapkb .tabbar,
+html.mf-map.kbopen .ux-tabbar,
+html.mf-map.kbopen .tabbar,
+html.mapkb .ux-tabbar,
+html.mapkb .tabbar{
+  display:flex!important;
+  transform:none!important;
+}
+html.mf-map .msheet .mcnt,
+html.mf-map .msq .mcnt{
+  margin-top:6px!important;
+  padding-top:2px!important;
+  line-height:1.3;
+}
+
+/* 4. тень закрытого бокового меню не выглядывает слева */
+@media (max-width:76.24em){
+  html:not(:has([data-md-toggle=drawer]:checked)) .md-sidebar--primary,
+  body:not(:has([data-md-toggle=drawer]:checked)) .md-sidebar--primary,
+  html .md-sidebar--primary:not(.md-sidebar--active){
+    box-shadow:none!important;
+    filter:none!important;
+    backdrop-filter:none!important;
+    -webkit-backdrop-filter:none!important;
+  }
+  html:not(:has([data-md-toggle=drawer]:checked)) .md-sidebar--primary{
+    visibility:hidden!important;
+    pointer-events:none!important;
+  }
+  html:has([data-md-toggle=drawer]:checked) .md-sidebar--primary{
+    visibility:visible!important;
+    pointer-events:auto!important;
+  }
+}
+
+/* онбординг: без пустой области 220px */
+.ux-ic{min-height:0!important;height:auto!important}
+.ux-icard{position:absolute;inset:0;height:auto}
+.ux-icard:not(.on){display:none!important;position:absolute!important}
+.ux-icard.on{position:relative!important;inset:auto!important;opacity:1;transform:none;pointer-events:auto}
+
+/* таббар карты в альбоме не скрывать при фокусе поиска */
+@media (orientation:landscape) and (max-height:500px){
+  html.mf-map .ux-tabbar,
+  html.mf-map .tabbar,
+  html.mf-map.kbopen .ux-tabbar,
+  html.mf-map.kbopen .tabbar,
+  html.mf-map.mapkb .ux-tabbar,
+  html.mf-map.mapkb .tabbar,
+  html.v27 body:has(.leaflet-container) .ux-tabbar,
+  html.v27 body:has(.leaflet-container) .tabbar,
+  html.mf-map.kbopen body .ux-tabbar{
+    display:flex!important;
+    visibility:visible!important;
+    opacity:1!important;
+    transform:none!important;
+  }
+}
