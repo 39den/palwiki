@@ -154,17 +154,103 @@
       if(/точек появления в данных нет|диких точек нет|в дикой природе нет/.test(t)) a.style.display='none';
     });
   }
+  function placeMapDrop(){
+    var d=document.querySelector('.msd:not([hidden])');
+    if(!d||d.hidden||getComputedStyle(d).display==='none')return;
+    var q=document.getElementById('mapq');
+    var qr=q&&q.getBoundingClientRect();
+    var tb=document.querySelector('.ux-tabbar,.tabbar');
+    var header=document.querySelector('.md-header');
+    var cs=getComputedStyle(d);
+    var opensUp=cs.bottom!=='auto' && (cs.top==='auto' || !cs.top || parseFloat(cs.top)!==parseFloat(cs.top));
+    /* bottom: calc(100% + 6px) → opens upward */
+    opensUp = /100%/.test(cs.bottom) || (qr && d.getBoundingClientRect().bottom <= qr.top + 4);
+    var mh;
+    if(opensUp){
+      var topLimit=header?header.getBoundingClientRect().bottom+6:8;
+      var bot=qr?qr.top-6:innerHeight/2;
+      mh=Math.max(80, bot-topLimit);
+    }else{
+      var top=qr?qr.bottom+4:d.getBoundingClientRect().top;
+      var bot=tb?tb.getBoundingClientRect().top-6:innerHeight-8;
+      mh=Math.max(80, bot-top);
+    }
+    d.style.setProperty('--t04-msd-max', mh+'px');
+    d.style.maxHeight=mh+'px';
+    d.style.overflowX='hidden';
+    d.style.overflowY='auto';
+  }
+  function isRawAiCard(c){
+    if(!c||c.querySelector('.an-box,.an-c,.an-h')) return false;
+    /* готовый FAQ/санг «Ответ из базы» — не сырой пал, его нельзя прятать навсегда */
+    if(c.querySelector('.sf-ans,.sf-faq,.sa.sf-faq')) return false;
+    if(c.querySelector('.pal-hero,.pal-card,.sx-fu')) return true;
+    var t=c.textContent||'';
+    if(/^\s*ПАЛ\b/m.test(t) || /слабость:/.test(t) || /Партнёрский навык/.test(t)) return true;
+    /* сырой PW_render пала высокий и без faq-классов; FAQ уже отсечён выше */
+    if(c.getBoundingClientRect().height>200) return true;
+    if(c.scrollWidth>c.clientWidth+4) return true;
+    var tag=c.querySelector('.ai-tag');
+    if(tag && tag.scrollWidth>tag.clientWidth+2) return true;
+    return false;
+  }
+  function hideRawSearch(root){
+    if(!root||!root.querySelectorAll) root=document;
+    root.querySelectorAll('.sx-card.ai, .sx-body .sx-card.ai').forEach(function(c){
+      if(c.querySelector('.an-box,.an-c,.an-h')){
+        c.classList.remove('t04-raw');
+        return;
+      }
+      if(c.classList.contains('t04-raw'))return;
+      if(!isRawAiCard(c))return;
+      c.classList.add('t04-raw');
+      var parent=c.parentNode;
+      if(parent && !parent.querySelector('.t04-wait,.an-box,.an-c,.an-h')){
+        var w=document.createElement('div');
+        w.className='t04-wait';
+        w.textContent='Ищу…';
+        parent.insertBefore(w,c);
+      }
+    });
+    document.querySelectorAll('.t04-wait').forEach(function(w){
+      var p=w.parentNode;
+      if(!p) return;
+      if(p.querySelector('.an-box,.an-c,.an-h') || p.querySelector('.sx-card.ai:not(.t04-raw)')) w.remove();
+    });
+  }
+  function hookSearchRaw(){
+    if(hookSearchRaw.ok)return;
+    if(!document.body)return;
+    hookSearchRaw.ok=1;
+    new MutationObserver(function(){
+      hideRawSearch();
+      requestAnimationFrame(function(){hideRawSearch();});
+    }).observe(document.body,{childList:true,subtree:true});
+    hideRawSearch();
+  }
+  function hookMapDropEvents(){
+    var q=document.getElementById('mapq');
+    if(!q||q.dataset.t04d)return !!q;
+    q.dataset.t04d=1;
+    ['focus','input','keyup'].forEach(function(ev){
+      q.addEventListener(ev,function(){setTimeout(placeMapDrop,0);setTimeout(placeMapDrop,80);setTimeout(placeMapDrop,200);});
+    });
+    return true;
+  }
   function boot(){
     hookMap();
+    hookMapDropEvents();
     compactPanel();
     dedupeActs();
     pnArrow();
     fitGalChips();
     hideMapWithoutPts();
     hideSearchMapBtn();
+    hookSearchRaw();
+    placeMapDrop();
   }
   if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',boot);
   else boot();
-  addEventListener('resize',function(){clearTimeout(window.__t04r);window.__t04r=setTimeout(fitGalChips,80);});
-  var n=0,iv=setInterval(function(){hookMap();compactPanel();dedupeActs();pnArrow();fitGalChips();hideMapWithoutPts();hideSearchMapBtn();if(++n>40)clearInterval(iv)},200);
+  addEventListener('resize',function(){clearTimeout(window.__t04r);window.__t04r=setTimeout(function(){fitGalChips();placeMapDrop();},80);});
+  var n=0,iv=setInterval(function(){hookMap();hookMapDropEvents();compactPanel();dedupeActs();pnArrow();fitGalChips();hideMapWithoutPts();hideSearchMapBtn();hookSearchRaw();placeMapDrop();if(++n>40)clearInterval(iv)},200);
 })();

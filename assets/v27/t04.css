@@ -156,7 +156,7 @@ html.mf-map:not(.kbopen):not(.mapkb) .tabbar{
     left:0!important;
     right:0!important;
     z-index:30!important;
-    max-height:min(46vh,240px)!important;
+    max-height:var(--t04-msd-max, min(32vh, 140px))!important;
     overflow:auto!important;
     display:block;
   }
@@ -449,4 +449,202 @@ html.mf-map .msq .mcnt{
     opacity:1!important;
     transform:none!important;
   }
+}
+
+/* t04d: карта 390/700 — поле поиска отдельной строкой на всю ширину; выпадашка той же ширины, без overflow-x */
+@media (orientation: portrait), (max-width: 520px){
+  html.mf-map .msheet .mrow,
+  html.mappage .msheet .mrow{
+    display:flex!important;
+    flex-wrap:wrap!important;
+    align-items:stretch!important;
+  }
+  html.mf-map .msheet .mrow .mapsw,
+  html.mf-map .msheet .mapsw{
+    flex:1 1 auto!important;
+    min-width:0;
+  }
+  html.mf-map .msheet .mrow .msq,
+  html.mf-map .msheet .msq,
+  html.mappage .msheet .msq{
+    flex:1 0 100%!important;
+    width:100%!important;
+    min-width:100%!important;
+    max-width:100%!important;
+    order:3!important;
+    position:relative!important;
+    overflow:visible!important;
+    box-sizing:border-box!important;
+  }
+  html.mf-map .msheet #mapq,
+  html.mf-map .msheet .msq input#mapq{
+    width:100%!important;
+    min-width:0!important;
+    box-sizing:border-box!important;
+  }
+  html.mf-map .msheet .msd,
+  html.mf-map .msheet .mrow .msd,
+  html.mf-map .msheet .msq .msd,
+  html.mappage .msheet .msd{
+    position:absolute!important;
+    left:0!important;
+    right:0!important;
+    width:100%!important;
+    max-width:100%!important;
+    box-sizing:border-box!important;
+    top:auto!important;
+    bottom:calc(100% + 6px)!important;
+    margin:0!important;
+    flex-basis:auto!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    z-index:30!important;
+  }
+  html.mf-map .msheet .msd[hidden],
+  html.mf-map .msheet .msq .msd[hidden]{display:none!important}
+  html.mf-map .msheet .msd button,
+  html.mf-map .msheet .msd .t,
+  html.mf-map .msheet .msd small{
+    max-width:100%;
+    min-width:0;
+    box-sizing:border-box;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  html.mf-map .msheet{
+    overflow:visible!important;
+  }
+}
+
+/* t04d: карта 844×390 — легенда не закрывает зум; выпадашка над таббаром; поле не срезано */
+@media (orientation:landscape) and (max-height:500px){
+  html.mf-map .mleg:not(.in-sheet),
+  html.mf-map .leaflet-control-container .mleg,
+  html.mf-map .leaflet-right .mleg,
+  html.mappage .mleg:not(.in-sheet){
+    display:none!important;
+  }
+  html.mf-map .leaflet-top.leaflet-left,
+  html.v27 body.v27map .leaflet-top.leaflet-left{
+    z-index:6!important;
+  }
+  html.mf-map .leaflet-control-zoom,
+  html.v27 body.v27map .leaflet-control-zoom{
+    display:block!important;
+    visibility:visible!important;
+    opacity:1!important;
+  }
+  html.mf-map .v27panel .msd,
+  html.mf-map .v27panel.t04-mini .msd{
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    max-width:100%!important;
+    box-sizing:border-box!important;
+  }
+  html.mf-map .v27panel,
+  html.mf-map .v27panel.t04-mini{
+    overflow:visible!important;
+    padding-bottom:6px!important;
+  }
+  html.mf-map .v27panel .msq,
+  html.mf-map .v27panel.t04-mini .msq,
+  html.mf-map .v27panel #mapq{
+    overflow:visible!important;
+  }
+  html.mf-map .v27panel .msd button,
+  html.mf-map .v27panel .msd .t{
+    max-width:100%;
+    min-width:0;
+    overflow:hidden;
+    box-sizing:border-box;
+  }
+}
+
+/* t04d: сырой «Ответ из базы» не показываем; ждём аккуратную карточку */
+.sx-card.ai.t04-raw,
+.sx-body .sx-card.ai.t04-raw{display:none!important}
+.t04-wait{
+  margin:.4rem 0;
+  padding:12px 16px;
+  border-radius:14px;
+  background:var(--surf2,rgba(127,127,127,.12));
+  color:var(--muted,#9aa);
+  font:700 .85rem Manrope,system-ui,sans-serif;
+}
+.sx-card.ai,.sx-body{overflow-x:hidden;max-width:100%;box-sizing:border-box}
+
+/* t04d: сырые select галереи до апгрейда фильтров */
+#gal-filters:not(.fx-root):not(.fx-wrap) select,
+.gal-filters:not(.fx-root):not(.fx-wrap) select{
+  position:absolute!important;
+  width:1px!important;height:1px!important;
+  overflow:hidden!important;
+  clip:rect(0 0 0 0)!important;
+  opacity:0!important;
+  pointer-events:none!important;
+  margin:0!important;padding:0!important;border:0!important;
+}
+
+
+/* t04e: выпадашка карты выше вкладок; непрозрачный фон; вкладки спрятаны, пока открыта */
+@media (orientation: portrait), (max-width: 520px){
+  html.mf-map .msheet .mapsw,
+  html.mf-map .msheet .mrow .mapsw{
+    z-index:0!important;
+  }
+  html.mf-map .msheet:has(.msd:not([hidden])) .mapsw,
+  html.mf-map .msheet:has(.msq .msd:not([hidden])) .mapsw{
+    visibility:hidden!important;
+    pointer-events:none!important;
+  }
+  html.mf-map .msheet .msd,
+  html.mf-map .msheet .mrow .msd,
+  html.mf-map .msheet .msq .msd,
+  html.mappage .msheet .msd{
+    z-index:2000!important;
+    background:#15202a!important;
+    background:var(--md-default-bg-color, #15202a)!important;
+    opacity:1!important;
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+  }
+  html[data-md-color-scheme=default] .msheet .msd,
+  html[data-md-color-scheme=default] .msheet .msq .msd{
+    background:#f5f8fa!important;
+  }
+}
+
+/* t04e: панель 844×390 — поле целиком внутри, отступ снизу ≥8px */
+@media (orientation:landscape) and (max-height:500px){
+  html.mf-map .v27panel.t04-mini,
+  html.mf-map .v27panel{
+    max-height:none!important;
+    padding-bottom:12px!important;
+    overflow:visible!important;
+    box-sizing:border-box!important;
+  }
+  html.mf-map .v27panel.t04-mini .msq,
+  html.mf-map .v27panel .msq,
+  html.mf-map .v27panel.t04-mini #mapq{
+    flex-shrink:0!important;
+    margin-bottom:0!important;
+  }
+}
+
+/* t04e: контраст .gc-btn в светлой теме и стрелок ‹› в тёмной ≥4.5 */
+html[data-md-color-scheme=default] .md-typeset a.gc-btn:not(.off),
+html [data-md-color-scheme=default] .md-typeset a.gc-btn:not(.off),
+[data-md-color-scheme=default] .md-typeset .gc-btn:not(.off){
+  background:#2bc4c9!important;
+  color:#06281f!important;
+}
+html[data-md-color-scheme=slate] body a.edge span,
+html[data-md-color-scheme=slate] body a.edge small,
+html [data-md-color-scheme=slate] a.edge.edge span,
+html [data-md-color-scheme=slate] a.edge.edge small,
+html[data-md-color-scheme=slate] .edges .edge span,
+html[data-md-color-scheme=slate] .edges .edge small{
+  color:#7fd8e6!important;
+  -webkit-text-fill-color:#7fd8e6!important;
+  opacity:1!important;
 }
