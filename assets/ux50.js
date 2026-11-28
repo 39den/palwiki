@@ -286,7 +286,6 @@
     const walk = document.createTreeWalker(art, NodeFilter.SHOW_TEXT, { acceptNode: (t) => {
       const p = t.parentElement;
       if (!p || p.closest(".gc,.gc-chip,.gc-sp,.gc-t,.ef,.efs,.pcard,.hw,.chip,[class*=chip],[class*=pill],.tile,.fx-root,.gal-filters,.gsheet,th,.md-nav,nav,#pp-app,a,button,h1,h2,h3,h4,h5,code,pre,input,textarea,select,.ux-term,.ux-crumbs,.ux-next,.ux-qa,.hlp,.tabbed-labels,label,summary,.sx,.pal-hero,svg,script,style,.leaflet-container")) return 2;
-      if (p.parentElement && p.parentElement.querySelector(":scope > .hlp")) return 2;
       return t.nodeValue.length > 3 ? 1 : 2;
     } });
     const nodes = [];
@@ -383,8 +382,14 @@
         const t = mk("div", "hlp-pop ux-qhint", '<b>\u{1F476} \u041F\u0440\u043E\u0441\u0442\u043E</b> \u2014 \u043E\u0431\u044A\u044F\u0441\u043D\u044E \u043F\u0440\u043E\u0441\u0442\u044B\u043C\u0438 \u0441\u043B\u043E\u0432\u0430\u043C\u0438.<br><b>\u0410+</b> \u2014 \u043A\u0440\u0443\u043F\u043D\u0435\u0435 \u0442\u0435\u043A\u0441\u0442.<button type="button" class="ux-btn" style="min-height:34px;margin-top:8px;width:100%">\u041F\u043E\u043D\u044F\u0442\u043D\u043E</button>');
         t.setAttribute("role", "tooltip");
         document.body.appendChild(t);
-        t.style.top = r.bottom + 10 + "px";
-        t.style.left = Math.max(8, Math.min(r.left - 40, innerWidth - t.offsetWidth - 8)) + "px";
+        const qh = document.getElementById("home-q") || q; /* t04e-qhint */
+        const box = (qh.closest && (qh.closest(".smart-box, .hero-search, .qwrap") || qh.parentElement)) || qh;
+        const br = (box && box.getBoundingClientRect && box.getBoundingClientRect().height <= qh.getBoundingClientRect().height + 48) ? box.getBoundingClientRect() : qh.getBoundingClientRect();
+        t.style.setProperty("position", "fixed", "important");
+        t.style.setProperty("top", (br.bottom + 10) + "px", "important");
+        t.style.setProperty("left", Math.max(8, br.left) + "px", "important");
+        t.style.setProperty("right", "auto", "important");
+        t.style.setProperty("z-index", "40", "important");
         const done = () => {
           t.remove();
           LS.set("ux_qhint", true);

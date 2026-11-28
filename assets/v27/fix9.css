@@ -1,6 +1,82 @@
+/* Склеенный CSS fix9b+fix9+fix9c слой. Порядок кусков = прежний каскад/порядок скриптов.
+   Источники не удалены: см. v27/archive/merge_20261127/. */
+/* ==== layer/fix9/fix9b.css ==== */
+/* fix9b: boss/passivki filter grid — auto-fill+min() ломал intrinsic-высоту .fx (пустота ~350px) */
+.fx-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+@media (max-width:1100px){.fx-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media (max-width:640px){.fx-grid{grid-template-columns:minmax(0,1fr)!important}}
+/* подписи чипов/кнопок фильтров — без многоточия, перенос только по пробелам */
+.fx-chips .fx-cg button,.fx-chips .fx-cg .fc{height:auto!important;max-height:none!important}
+.fx-chips .fx-cg button>span:not(.el),.fx-chip span,.fx-ddb span,.fx-gv{overflow:visible!important;text-overflow:clip!important;white-space:normal!important;overflow-wrap:normal!important;word-break:keep-all!important;line-height:1.15}
+.md-typeset :is(.gal-filters,.skf,.pfl,.gcf) .fcs :is(button,label,a,span){text-overflow:clip!important;overflow-wrap:normal!important;word-break:keep-all!important}
+/* имена плиток галереи — без разрыва слов */
+#gallery a.pc>b,html.pp26 #gallery .pc b,html.pp26 .pc b{font-size:14px!important;line-height:1.2!important;overflow-wrap:normal!important;word-break:keep-all!important;hyphens:manual!important}
+/* «Куда дальше»: плитка — flex, пустой span-иконка убран, колонки не уже 180px */
+.md-typeset .ux-next .ux-tiles{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))!important}
+.md-typeset .ux-next .ux-tile{display:flex!important;grid-template-columns:none!important;align-items:center;gap:8px}
+.md-typeset .ux-next .ux-tile>span:empty{display:none!important}
+.md-typeset .ux-next .ux-tiles>:empty{display:none!important}
+/* чипы фильтров: flex-wrap вместо жёсткой сетки, кнопка по ширине текста */
+.fx-chips .fx-cg{display:flex!important;flex-wrap:wrap!important;gap:6px!important;grid-template-columns:none!important}
+.fx-chips .fx-cg button,.fx-chips .fx-cg .fc{flex:1 1 auto!important;width:auto!important;min-width:0;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
+.fx-chips .fx-cg button>span:not(.el){white-space:nowrap!important}
+/* «Что делать на моём уровне»/карточки боссов: длинный текст не столбиком */
+.md-typeset .bgal{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))!important}
+.md-typeset .bgal .pc b{overflow-wrap:normal!important;word-break:keep-all!important}
+
+/* ==== layer/fix9/fix9.css ==== */
 /* fix9: «Недавние»/«Избранное» — карточки одной ширины, имя внутри до 2 строк с многоточием */
 #recent.mini-row,#favs.mini-row,#pop.mini-row{display:flex;flex-wrap:nowrap;gap:8px}
 #recent .mc,#favs .mc,#pop .mc{flex:0 0 104px;width:104px;min-width:0;max-width:104px;overflow:hidden;box-sizing:border-box;padding-left:4px!important;padding-right:4px!important}
 #recent .mc span,#favs .mc span,#pop .mc span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis;overflow-wrap:break-word!important;word-break:normal!important;hyphens:manual!important;max-width:100%;text-align:center;line-height:1.2!important;font-size:.72rem!important;white-space:normal}
 /* fix9: герой на ПК — высота по содержимому (раньше фикс. 142–200px обрезал заголовок и поле поиска под вкладками) */
 @media (min-width:1024px){html.v27 body.pp-home .md-content__inner>.hero{height:auto!important;min-height:150px!important}}
+
+/* ==== layer/fix9c/fix9c.css ==== */
+/* fix9c */
+/* 1: «Недавние» — не рвать слова; длинное слово ужимает шрифт (fix9c.js) */
+html body #recent .mc span,html body #favs .mc span,html body #pop .mc span{overflow-wrap:normal!important;word-break:keep-all!important;hyphens:manual!important}
+/* 2: быстрый ответ на главной — никогда в потоке баннера */
+#home-answer{display:none!important}
+/* 3: пассивки — панель поиска/фильтров не липкая; заголовок карточки ужимается */
+.md-typeset .gcf.fx-root,.md-typeset .gal-filters.fx-root{position:static!important;top:auto!important}
+.md-typeset .pcard .pch{min-width:0}
+.md-typeset .pcard .pch b{min-width:0;flex:1 1 auto;overflow-wrap:normal!important;word-break:keep-all!important}
+/* 4: пустая боковая колонка (раздел из одной страницы) */
+html.f9c-noside .md-sidebar--primary{display:none!important}
+/* 5: пал без стихии */
+.md-typeset a.pc>span:last-of-type:empty::before{content:"Без стихии";display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid rgba(127,127,127,.35);color:var(--muted,#9aa)}
+/* 6: нижнее меню телефона — один отступ (body), без двойного у контейнера */
+@media (max-width:76.234em){body:has(.ux-tabbar) .md-container{padding-bottom:0!important}}
+/* 6: выдвижное меню не расширяет страницу */
+.md-sidebar--primary{overflow-x:clip}
+img.palanim-hid{visibility:hidden!important;pointer-events:none!important}
+/* выпадашка над чипами «Ещё/Сравнить/Гайд/Пассивки» и таббаром, под шапкой.
+   У .gc-more mask+overflow:auto даёт отдельный композитный слой, который в Chromium
+   рисуется поверх position:fixed — при открытой панели снимаем mask и прячем ряд. */
+.md-header,header.md-header{z-index:1200!important}
+#sxp,.sx.sx-inline{z-index:1100!important;position:fixed!important;isolation:isolate}
+.md-typeset .gc-more,.gc-more{position:relative;z-index:0}
+html.sx-open .gc-more,html.sx-open .md-typeset .gc-more{
+  -webkit-mask-image:none!important;mask-image:none!important;
+  overflow:visible!important;z-index:0!important;
+  visibility:hidden!important;pointer-events:none!important
+}
+html.sx-open .ux-tabbar,html.sx-open .tabbar{z-index:1!important}
+.md-typeset .gc-psv b,.md-typeset .gc-psv>*{min-width:0;overflow-wrap:normal!important;word-break:keep-all!important}
+html body.pp-home .md-content__inner>:has(#sxp),html body.pp-home .md-content__inner>:has(#home-q){position:relative;z-index:30!important}
+html body.pp-home .md-content__inner>.bug-link{position:relative;z-index:0}
+/* fix9d: полоса над нижним меню — у футера свой padding-bottom 104px поверх отступа body */
+@media (max-width:76.234em){body:has(.ux-tabbar) .md-footer{padding-bottom:12px!important}}
+/* fix9d: горизонтальный скролл на телефоне — страница не шире экрана; ленты чипов без полосы прокрутки */
+html,body{overflow-x:hidden}
+@supports (overflow:clip){html,body{overflow-x:clip}}
+.md-typeset .gc-more,.md-typeset .gc-chips,.sx-chips{scrollbar-width:none}
+.md-typeset .gc-more::-webkit-scrollbar,.md-typeset .gc-chips::-webkit-scrollbar,.sx-chips::-webkit-scrollbar{display:none}
+/* fix9d: заголовок карточки пассивки — слово целиком (ужимается шрифт в fix9c.js), без разрыва */
+.md-typeset .gc-psv b,.md-typeset .pcard .pch b{hyphens:manual!important;white-space:normal}
+html body .md-typeset .gc-psv .gc-t b,html body .md-typeset .gc-psv b,html body .md-typeset .pcard .pch b{overflow-wrap:normal!important;word-break:keep-all!important;hyphens:manual!important;min-width:0}
+/* fix9e: карточки выдачи — текст не выходит за карточку; край прокрутки выдачи с плавным затуханием */
+#sxp .an-c,#sxp .an-m,#sxp .an-n{min-width:0;overflow:hidden}
+#sxp .an-c{contain:paint}
+#sxp .sx-inline,#sxp .sx{contain:paint}

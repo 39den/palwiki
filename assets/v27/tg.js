@@ -172,7 +172,13 @@
   on('safeAreaChanged', function(){ applyInsets(); clampAll(); });
   on('contentSafeAreaChanged', function(){ applyInsets(); clampAll(); });
 
-  window.addEventListener('resize', function(){ applyInsets(); clampAll(); }, {passive:true});
+  window.addEventListener('resize', function(){ applyInsets(); clampAll(); placeQhint(); }, {passive:true});
+  setTimeout(placeQhint, 1300);
+  setTimeout(placeQhint, 1600);
+  setTimeout(placeQhint, 2000);
+  var __t04hi=0,__t04hiv=setInterval(function(){placeQhint(); if(++__t04hi>25)clearInterval(__t04hiv);}, 200); /* t04e-hint-iv */
+  window.addEventListener('load', placeQhint);
+  if (window.visualViewport){ visualViewport.addEventListener('resize', placeQhint); visualViewport.addEventListener('scroll', placeQhint); }
   document.addEventListener('focusin', function(e){
     if (e.target && e.target.matches && e.target.matches('input,textarea'))
       setTimeout(scrollField, 50);
@@ -181,9 +187,46 @@
     root.style.removeProperty('--tg-kb');
   }, true);
 
+
+  function placeQhint(){
+    var h = document.querySelector('.ux-qhint, .hlp-pop.ux-qhint');
+    if (!h) return;
+    var hs = getComputedStyle(h);
+    if (hs.display === 'none' || hs.visibility === 'hidden' || parseFloat(hs.opacity || '1') < 0.05) return;
+    var q = document.getElementById('home-q') || document.querySelector('.hero input[type=search], .hero input[type=text]');
+    if (!q) return;
+    var box = q;
+    var wrap = q.closest('.smart-box, .hero-search, .qwrap, label') || q.parentElement;
+    if (wrap) {
+      var wr = wrap.getBoundingClientRect(), qr = q.getBoundingClientRect();
+      if (wr.width >= qr.width - 1 && wr.height <= qr.height + 48 && wr.height >= qr.height - 1)
+        box = wrap;
+    }
+    var r = box.getBoundingClientRect();
+    var top = r.bottom + 10;
+    var left = Math.max(8, r.left);
+    var maxW = Math.min(innerWidth - 16, 320);
+    if (left + maxW > innerWidth - 8) left = Math.max(8, innerWidth - maxW - 8);
+    h.style.setProperty('position', 'fixed', 'important');
+    h.style.setProperty('z-index', '40', 'important');
+    h.style.setProperty('right', 'auto', 'important');
+    h.style.setProperty('max-width', maxW + 'px', 'important');
+    h.style.setProperty('left', left + 'px', 'important');
+    h.style.setProperty('top', top + 'px', 'important');
+    var hr = h.getBoundingClientRect(), qr = box.getBoundingClientRect();
+    var overlap = !(hr.bottom < qr.top + 2 || hr.top > qr.bottom - 2 || hr.right < qr.left + 2 || hr.left > qr.right - 2);
+    if (overlap) {
+      h.style.setProperty('top', (qr.bottom + 10) + 'px', 'important');
+      hr = h.getBoundingClientRect();
+      if (hr.bottom > innerHeight - 8) {
+        var above = qr.top - hr.height - 10;
+        if (above >= 8) h.style.setProperty('top', above + 'px', 'important');
+      }
+    }
+  }
   var mo = new MutationObserver(function(){
     clearTimeout(mo._t);
-    mo._t = setTimeout(clampAll, 40);
+    mo._t = setTimeout(function(){ clampAll(); placeQhint(); }, 40);
   });
   mo.observe(root, {childList:true, subtree:true, attributes:true, attributeFilter:['class','style','hidden']});
 })();

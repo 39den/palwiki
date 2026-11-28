@@ -1,3 +1,35 @@
+/* Склеенный JS fix4…fix8 слой. Порядок кусков = прежний каскад/порядок скриптов.
+   Источники не удалены: см. v27/archive/merge_20261127/. */
+/* ==== layer/fix1024c/fix4.js ==== */
+/* fix4 24.10.2026: одна активная вкладка в нижней панели */
+(function(){
+function fix(){var bars=document.querySelectorAll('nav.tabbar,.ux-tabbar');bars.forEach(function(t){var as=[].slice.call(t.querySelectorAll('a[href]')),here=location.pathname,best=null,bl=-1;
+ as.forEach(function(a){var h=a.getAttribute('href');if(!h||h[0]=='#')return;var p;try{p=new URL(a.href,location.href).pathname}catch(e){return}if(p=='/palwiki/'){if(here==p&&bl<0){best=a;bl=0}return}if(here.indexOf(p)==0&&p.length>bl){best=a;bl=p.length}});
+ as.forEach(function(a){var on=a===best;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})})}
+function run(){fix();var n=0,iv=setInterval(function(){fix();if(++n>10)clearInterval(iv)},300);var bar=document.querySelector('nav.tabbar');if(bar&&window.MutationObserver){var busy=false;new MutationObserver(function(){if(busy)return;busy=true;fix();setTimeout(function(){busy=false},50)}).observe(bar,{subtree:true,attributes:true,attributeFilter:['class','aria-current']})}}
+if(document.readyState=='loading')document.addEventListener('DOMContentLoaded',run);else run();
+})();
+
+/* ==== layer/fix1024e/fix6.js ==== */
+/* fix6: высота закреплённого меню -> --pw-hh для липкой шапки таблиц */
+(function(){var r=document.documentElement;function hh(){var b=0;document.querySelectorAll('header.md-header,.md-tabs,.v27-top,.pp-top').forEach(function(e){var q=e.getBoundingClientRect();if(!q.height||q.top>b+1||q.bottom<=b)return;var x=e,st=false;while(x&&x!==document.body){var p=getComputedStyle(x).position;if(p=='sticky'||p=='fixed'){st=true;break}x=x.parentElement}if(st)b=q.bottom});r.style.setProperty('--pw-hh',Math.round(b)+'px')}
+hh();addEventListener('scroll',hh,{passive:true});addEventListener('resize',hh);setTimeout(hh,500)})();
+
+/* ==== layer/fix1024f/fix7.js ==== */
+/* fix7: подсказка к показателю «Скорость бега» (title + кнопка «?» для телефона) */
+(function(){var T='Скорость пала на бегу; у ездовых — и скорость под седлом. Больше — быстрее.';var pop=null,sy0=0;
+function hide(){if(pop){pop.remove();pop=null}}
+function show(b){hide();sy0=scrollY;pop=document.createElement('div');pop.className='f7pop';pop.setAttribute('role','tooltip');pop.textContent=T;document.body.appendChild(pop);
+ var r=b.getBoundingClientRect(),w=Math.min(260,innerWidth-16);pop.style.width=w+'px';var x=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2));pop.style.left=x+'px';
+ var y=r.bottom+6;if(y+pop.offsetHeight>innerHeight-8)y=Math.max(8,r.top-6-pop.offsetHeight);pop.style.top=y+'px'}
+function scan(){document.querySelectorAll('th,.il,.ux-cmp-l,span,b,small,div').forEach(function(e){if(e.dataset.f7||e.children.length>2)return;var t=(e.childNodes[0]&&e.childNodes[0].nodeType==3?e.childNodes[0].textContent:'').trim();if(!/^Скорость бега/.test(t))return;e.dataset.f7=1;e.title=T;
+ if(e.tagName=='TH'){var b=document.createElement('button');b.type='button';b.className='f7q';b.textContent='?';b.setAttribute('aria-label','Что такое скорость бега');b.title=T;
+  b.addEventListener('click',function(ev){ev.stopPropagation();ev.preventDefault();pop&&pop._b===b?hide():(show(b),pop._b=b)});e.appendChild(b)}})}
+document.addEventListener('click',function(e){if(pop&&!e.target.closest('.f7q'))hide()});addEventListener('scroll',function(){if(pop&&Math.abs(scrollY-sy0)>40)hide()},{passive:true});
+new MutationObserver(function(){clearTimeout(scan._t);scan._t=setTimeout(scan,60)}).observe(document.documentElement,{childList:true,subtree:true});
+if(document.readyState!='loading')scan();else document.addEventListener('DOMContentLoaded',scan)})();
+
+/* ==== layer/fix1024g/fix8.js ==== */
 /* fix8 (24.10.2026): каждое поле поиска остаётся в фокусе само, подсказки открываются под ним.
    Причина бага: v27.js и ui2.js на focus/mousedown поля #home-q снимали с него фокус и открывали поиск в шапке (#hsq).
    Теперь движок ui2 (панель #sxp) привязывается к активному полю: window.F8tgt / window.F8anchor. */

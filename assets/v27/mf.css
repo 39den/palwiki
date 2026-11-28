@@ -9,9 +9,7 @@ html.mf-map .gc-mapn{font-weight:700}
 html.mf-map .gc-mapn a{text-decoration:underline}
 @media (max-width:760px){
  html.mf-map .v27panel:not(:has(.gc-mapn)){display:none!important}
- html.mf-map .leaflet-control-zoom{display:none!important}
- html.mf-map .leaflet-bottom.leaflet-right{top:0;bottom:auto}
- html.mf-map .leaflet-bottom.leaflet-left{display:none}
+ /* zoom display:none, leaflet-bottom.leaflet-right top/bottom и leaflet-left display:none — полностью перекрыты t04.css */
 }
-/* FIX1024: лупа (фон слева 14px, 16px) не наезжает на подсказку */
-html.mf-map #mapq{padding-left:38px!important;background-position:12px 50%!important;text-overflow:ellipsis}
+/* FIX1024: лупа (фон слева) не наезжает на подсказку; padding-left:38px перекрыт t04.css */
+html.mf-map #mapq{background-position:12px 50%!important;text-overflow:ellipsis}

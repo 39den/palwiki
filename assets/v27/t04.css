@@ -648,3 +648,163 @@ html[data-md-color-scheme=slate] .edges .edge small{
   -webkit-text-fill-color:#7fd8e6!important;
   opacity:1!important;
 }
+
+
+/* === t04e: правки прохода 27.11 — дубли, таббар, плейсхолдер, кольцо, имена === */
+body:has(.ux-qa) a.fav.cmpb,
+body:has(.ux-qa) .ux-tile.v27rv{display:none!important}
+
+body:has(.ux-tilebig.ux-wide .ux-h) h4#работа-на-базе,
+body:has(.ux-tilebig.ux-wide .ux-h) h4#работа-на-базе + p{display:none!important}
+
+.wbar>span,
+.works .work,
+.v27gd{
+  white-space:normal!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+}
+
+html.v27 .ux-tabbar a.on,
+html.v27 .ux-tabbar a[aria-current],
+html.v27 .tabbar a.on,
+html.v27 .tabbar a[aria-current],
+html.pp26 .ux-tabbar a.on,
+html.pp26 .ux-tabbar a[aria-current],
+html.pp26 .tabbar a.on,
+html.pp26 .tabbar a[aria-current]{
+  color:#0b5f66!important;
+  background:color-mix(in srgb,#0b5f66 12%,transparent)!important;
+}
+html[data-md-color-scheme=slate] .ux-tabbar a.on,
+html[data-md-color-scheme=slate] .ux-tabbar a[aria-current],
+html[data-md-color-scheme=slate] .tabbar a.on,
+html[data-md-color-scheme=slate] .tabbar a[aria-current],
+html.v27[data-md-color-scheme=slate] .ux-tabbar a.on,
+html.v27[data-md-color-scheme=slate] .ux-tabbar a[aria-current],
+html.v27[data-md-color-scheme=slate] .tabbar a.on,
+html.v27[data-md-color-scheme=slate] .tabbar a[aria-current],
+html.pp26[data-md-color-scheme=slate] .ux-tabbar a.on,
+html.pp26[data-md-color-scheme=slate] .ux-tabbar a[aria-current],
+html.pp26[data-md-color-scheme=slate] .tabbar a.on,
+html.pp26[data-md-color-scheme=slate] .tabbar a[aria-current]{
+  color:#7fe3ec!important;
+  background:color-mix(in srgb,#7fe3ec 16%,transparent)!important;
+}
+
+#hsq::placeholder,
+.md-header input[type=search]::placeholder,
+.md-header input[type=text]::placeholder{
+  color:#4a5560!important;
+  opacity:1!important;
+}
+html[data-md-color-scheme=slate] #hsq::placeholder,
+html[data-md-color-scheme=slate] .md-header input[type=search]::placeholder,
+html[data-md-color-scheme=slate] .md-header input[type=text]::placeholder{
+  color:#9aa4b0!important;
+  opacity:1!important;
+}
+
+#recent.mini-row a.mc span,
+#recent a.mc span,
+#favs.mini-row a.mc span{
+  white-space:normal!important;
+  overflow:hidden!important;
+  text-overflow:unset!important;
+  display:-webkit-box!important;
+  -webkit-box-orient:vertical!important;
+  -webkit-line-clamp:2!important;
+  line-height:1.2;
+  max-width:100%;
+  word-break:break-word;
+}
+
+.tc-score{
+  width:84px!important;
+  height:84px!important;
+  min-width:84px!important;
+  min-height:84px!important;
+  max-width:84px!important;
+  max-height:84px!important;
+  aspect-ratio:1!important;
+  flex:0 0 84px!important;
+  box-sizing:border-box!important;
+  border-radius:50%!important;
+  padding:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+
+
+/* === t04e: акцент светлой темы — бирюза, не красный === */
+/* pp26 ставит --acc/--acct/--md-accent-fg-color/--md-typeset-a-color в --red.
+   В тёмной ui.css уже перебивает их на бирюзу; в светлой — нет.
+   --red / --redink не трогаем: негатив, огонь, ошибки, «Почему убрать». */
+html[data-md-color-scheme=default],
+html.pp26[data-md-color-scheme=default],
+html.pp26:not([data-md-color-scheme=slate]),
+html [data-md-color-scheme=default],
+html.pp26 [data-md-color-scheme=default]{
+  --acc:#0a7279;
+  --acct:#0a6a72;
+  --md-accent-fg-color:#0a7279;
+  --md-typeset-a-color:#0a6a72;
+  --acc-ink:#fff;
+}
+html[data-md-color-scheme=slate],
+html.pp26[data-md-color-scheme=slate],
+html [data-md-color-scheme=slate],
+html.pp26 [data-md-color-scheme=slate]{
+  --acc:#7fd8e6;
+  --acct:#7fd8e6;
+  --md-accent-fg-color:#9fe3ee;
+  --md-typeset-a-color:#7fd8e6;
+  --acc-ink:#062024;
+}
+
+/* Действия, которые в pp26 залиты var(--red), а не акцентом */
+html.pp26 .md-typeset .md-button--primary,
+html.pp26 .md-button--primary,
+html.pp26 .hm-full,
+html.pp26 .mpcard .mpgo,
+html.pp26 .msheet.flt .mflt{
+  background:var(--acc)!important;
+  border-color:var(--acc)!important;
+  color:var(--acc-ink,#fff)!important;
+  -webkit-text-fill-color:var(--acc-ink,#fff)!important;
+}
+
+/* Контурные кнопки сборки («Ссылка», «Открыть в боте») — в светлой уже бирюза (game.css), в тёмной были --redink */
+html.pp26 .md-typeset .md-button:not(.md-button--primary),
+html.pp26 .md-button:not(.md-button--primary),
+html.pp26 #bshare,
+html.pp26 button.addp,
+html.pp26 #bq.addp,
+html.pp26 .bld a.md-button,
+html.pp26 a.md-button[href*="PalGuideBot"]:not(.md-button--primary){
+  color:var(--acct)!important;
+  -webkit-text-fill-color:var(--acct)!important;
+  border-color:color-mix(in srgb,var(--acc) 55%, var(--pline2,var(--line)))!important;
+}
+
+
+
+/* Мелочь: иконка работы в строку с подписью, не столбиком */
+.works .work,
+.works .work.v27gd,
+.pal-info .works>span.v27gd{
+  display:inline-flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  gap:.3em;
+}
+.works .work img,
+.works .work.v27gd img,
+.pal-info .works>span img{
+  flex:0 0 auto;
+  width:18px;
+  height:18px;
+  display:block;
+}

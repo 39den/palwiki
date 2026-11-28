@@ -287,10 +287,30 @@
         }
         body.innerHTML = h;
       };
-      let t;
+      let t, qgen = 0, qprev = "";
+      const hideStale = () => {
+        const vnow = (inp.value || "").trim().toLowerCase().replace(/ё/g, "е");
+        if (vnow.length < 1) return;
+        const root = body || document.querySelector("#sxp .sx-body, #sxp");
+        if (!root) return;
+        root.querySelectorAll("a.sx-r, .sx-h, .sx-card, .sx-none, .dym, .sx-fu, .an-box").forEach((el) => {
+          const t0 = (el.innerText || "").toLowerCase().replace(/ё/g, "е");
+          if (t0 && t0.indexOf(vnow) < 0 && !/быстрый ответ|нашлось палов|понял как|ничего не нашлось|ответ из базы/.test(t0))
+            el.style.display = "none";
+        });
+      };
+      const drawFresh = () => { /* t04e-fresh: только результат текущего запроса */
+        const g = ++qgen;
+        const vnow = (inp.value || "").trim();
+        const prev = qprev;
+        qprev = vnow;
+        const jump = !vnow || !prev || !(vnow.indexOf(prev) === 0 || prev.indexOf(vnow) === 0);
+        if (jump) hideStale();
+        t = setTimeout(function () { if (g === qgen) draw(); }, jump ? 0 : 90);
+      };
       inp.addEventListener("input", () => {
         clearTimeout(t);
-        t = setTimeout(draw, 90);
+        drawFresh();
       });
       clr.onclick = () => {
         if (!inp.value && !SX.hidden) {

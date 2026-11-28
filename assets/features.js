@@ -370,6 +370,7 @@
   }
   function psvFilter() {
     if (!/\/passivki\/$/.test(location.pathname)) return;
+    if (document.querySelector(".gcf-q, .pfl, input.psvq")) return; /* t04e-psv */
     const art = document.querySelector("article");
     const i = document.createElement("input");
     i.type = "search";
