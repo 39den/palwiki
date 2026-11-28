@@ -66,7 +66,7 @@
     const tb = document.querySelector(".tabbar");
     if (tb) {
       const P = location.pathname;
-      const sec = /\/(gallery|4_spravochniki\/paly|compare|breed|my)\//.test(P) ? "gallery/" : /\/map\//.test(P) ? "map/" : P.replace(/\/$/, "") == B.replace(/\/$/, "") ? "home" : "";
+      const sec = /\/(gallery|4_spravochniki\/paly|compare|my)\//.test(P) ? "gallery/" : /\/map\//.test(P) ? "map/" : P.replace(/\/$/, "") == B.replace(/\/$/, "") ? "home" : "";
       tb.querySelectorAll("a").forEach((a) => {
         const h = a.getAttribute("href");
         a.classList.toggle("on", sec == "home" && h == B || sec && sec != "home" && h.endsWith(sec));
