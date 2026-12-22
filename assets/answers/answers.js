@@ -201,7 +201,7 @@ root.PW_ans=API;
 if(typeof document=="undefined")return;
 // ---------- browser glue ----------
 B=root.PW_BASE||"/palwiki/";var loading=null;
-function load(){if(loading)return loading;loading=Promise.all([fetch(B+"assets/answers/ans_core.json?v=1795819382").then(function(r){return r.json();}),fetch(B+"assets/answers/ans_items.json?v=1795819382").then(function(r){return r.json();})]).then(function(x){init(x[0],x[1]);paintAll();}).catch(function(){loading=null;});return loading;}
+function load(){if(loading)return loading;loading=Promise.all([fetch(B+"assets/answers/ans_core.json?v=1797186238").then(function(r){return r.json();}),fetch(B+"assets/answers/ans_items.json?v=1797186238").then(function(r){return r.json();})]).then(function(x){init(x[0],x[1]);paintAll();}).catch(function(){loading=null;});return loading;}
 function inp(){return document.getElementById("hsq");}
 function paint(body,v){if(!body)return;var old=body.querySelector(".an-box");v=(v||"").trim();
  if(v.length<2||!D){if(old)old.remove();return;}

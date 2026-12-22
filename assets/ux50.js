@@ -653,7 +653,7 @@
     if (!art || $(".ux-ver")) return;
     const h1 = $("h1", art);
     if (!h1) return;
-    const v = "1.0.5";
+    const v = "1.1.1";
     const b = mk("a", "ux-ver", `\u2705 \u0414\u043B\u044F \u0432\u0435\u0440\u0441\u0438\u0438 ${v}`);
     b.href = B + "ux/patch/";
     b.title = "\u0427\u0442\u043E \u0438\u0437\u043C\u0435\u043D\u0438\u043B\u043E\u0441\u044C \u0432 \u043F\u0430\u0442\u0447\u0435";
